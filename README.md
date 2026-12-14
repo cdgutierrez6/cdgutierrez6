@@ -7,6 +7,7 @@
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/cdgutierrez6)
 [![Portfolio](https://img.shields.io/badge/Portfolio-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://portafolio-frontend-wheat.vercel.app)
 [![Email](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:cdgutierrez6@gmail.com)
+[![Sponsor](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/cdgutierrez6)
 [![Location](https://img.shields.io/badge/Manizales%2C_Colombia-00897B?style=for-the-badge&logo=googlemaps&logoColor=white)](#)
 
 **🌐 Language / Idioma**
@@ -164,6 +165,46 @@ Senior Software Engineer with 14+ years building backend systems: .NET/C# and Ja
         <img src="https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white"/>
         <img src="https://img.shields.io/badge/Tailwind-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white"/>
         <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white"/>
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/cdgutierrez6/puente">🌉 puente</a> &nbsp;<img src="https://img.shields.io/badge/CIVIC_TECH-16A34A?style=flat-square"/></h3>
+      <p>Disaster-response coordination platform for Colombia (pilot, MIT). Triage with <strong>Claude Haiku</strong> + rule-based fallback, mediated victim-privacy relay (zero phone exposure), k-anonymity maps (DANE/SGC/UNGRD) and 36 test suites.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=next.js&logoColor=white"/>
+        <img src="https://img.shields.io/badge/PostgreSQL-316192?style=flat-square&logo=postgresql&logoColor=white"/>
+        <img src="https://img.shields.io/badge/Claude_API-CC785C?style=flat-square&logo=anthropic&logoColor=white"/>
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/cdgutierrez6/gaze-eye-contact">👁️ gaze-eye-contact</a></h3>
+      <p><strong>100% on-device</strong> real-time eye-contact correction using MediaPipe FaceLandmarker and OBS Virtual Camera. Runs on Intel UHD iGPU with zero cloud calls.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Python_3.12-3776AB?style=flat-square&logo=python&logoColor=white"/>
+        <img src="https://img.shields.io/badge/MediaPipe-0097A7?style=flat-square"/>
+        <img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white"/>
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/cdgutierrez6/langgraph-mini-agent">🧠 langgraph-mini-agent</a></h3>
+      <p>Production-patterned LangGraph agent: fail-closed human-in-the-loop <code>interrupt()</code>, durable SQLite checkpoints, idempotent side effects, OpenTelemetry traces and 85 offline tests.</p>
+      <p>
+        <img src="https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white"/>
+        <img src="https://img.shields.io/badge/OpenTelemetry-425CC7?style=flat-square&logo=opentelemetry&logoColor=white"/>
+        <img src="https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white"/>
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/cdgutierrez6/observability-kit">📡 observability-kit</a> + <a href="https://github.com/cdgutierrez6/claude-evals">🧪 claude-evals</a></h3>
+      <p>Zero-dependency Sentry + PostHog + Claude cost/token tracking kit with PII scrubbing (83 offline tests) paired with a deterministic LLM-as-a-Judge eval harness.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white"/>
+        <img src="https://img.shields.io/badge/Sentry-362D59?style=flat-square&logo=sentry&logoColor=white"/>
+        <img src="https://img.shields.io/badge/PostHog-F9BD2B?style=flat-square&logo=posthog&logoColor=black"/>
       </p>
     </td>
   </tr>
@@ -329,6 +370,46 @@ Ingeniero de Software Senior con 14+ años construyendo sistemas backend: micros
         <img src="https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white"/>
         <img src="https://img.shields.io/badge/Tailwind-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white"/>
         <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white"/>
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/cdgutierrez6/puente">🌉 puente</a> &nbsp;<img src="https://img.shields.io/badge/CIVIC_TECH-16A34A?style=flat-square"/></h3>
+      <p>Plataforma de coordinación de ayuda ante desastres para Colombia (piloto, MIT). Triage con <strong>Claude Haiku</strong> + fallback por reglas, relay mediado sin exponer teléfonos, mapas k-anónimos (DANE/SGC/UNGRD) y 36 suites de test.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=next.js&logoColor=white"/>
+        <img src="https://img.shields.io/badge/PostgreSQL-316192?style=flat-square&logo=postgresql&logoColor=white"/>
+        <img src="https://img.shields.io/badge/Claude_API-CC785C?style=flat-square&logo=anthropic&logoColor=white"/>
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/cdgutierrez6/gaze-eye-contact">👁️ gaze-eye-contact</a></h3>
+      <p>Corrección de contacto visual en tiempo real y <strong>100% local</strong> con MediaPipe FaceLandmarker y OBS Virtual Camera. Corre en iGPU Intel UHD sin nube.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Python_3.12-3776AB?style=flat-square&logo=python&logoColor=white"/>
+        <img src="https://img.shields.io/badge/MediaPipe-0097A7?style=flat-square"/>
+        <img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white"/>
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/cdgutierrez6/langgraph-mini-agent">🧠 langgraph-mini-agent</a></h3>
+      <p>Agente LangGraph con patrones de producción: compuerta humana <code>interrupt()</code> fail-closed, checkpoints SQLite durables, efectos idempotentes, trazas OpenTelemetry y 85 tests offline.</p>
+      <p>
+        <img src="https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white"/>
+        <img src="https://img.shields.io/badge/OpenTelemetry-425CC7?style=flat-square&logo=opentelemetry&logoColor=white"/>
+        <img src="https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white"/>
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/cdgutierrez6/observability-kit">📡 observability-kit</a> + <a href="https://github.com/cdgutierrez6/claude-evals">🧪 claude-evals</a></h3>
+      <p>Kit sin dependencias de Sentry + PostHog + costos de Claude con scrubbing PII (83 tests offline) y harness de evaluación LLM-as-a-Judge.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white"/>
+        <img src="https://img.shields.io/badge/Sentry-362D59?style=flat-square&logo=sentry&logoColor=white"/>
+        <img src="https://img.shields.io/badge/PostHog-F9BD2B?style=flat-square&logo=posthog&logoColor=black"/>
       </p>
     </td>
   </tr>
