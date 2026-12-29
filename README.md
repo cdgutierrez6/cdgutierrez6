@@ -26,11 +26,14 @@
 
 Senior Software Engineer with 14+ years building backend systems: .NET/C# and Java microservices behind real-time vehicle-telemetry cores that process millions of events per day across 100,000+ vehicles. Today I apply generative AI (LLM, RAG, agents) in my own projects and reference builds.
 
+- At Satrack: **technical leadership** in my last year, working on **event latency** for 100,000+ vehicles
+- At Satrack: **Python** in production for data migration, validation and analysis; **Apache Airflow** for scheduled tasks related to Kafka
 - Specialized in distributed architectures: **Kafka · Kubernetes · Docker · Azure** (working familiarity with AWS)
-- Polyglot backend: **Java · C#/.NET Core · Node.js · PHP**
+- Polyglot backend: **Python · Java · C#/.NET Core · Node.js · PHP**
 - Modern frontend: **React · Next.js · Angular · TypeScript**
 - Applied AI/ML: **LangChain · RAG Systems · Claude API · n8n · Prompt Engineering**
 - Certifications (Platzi): **Claude Code · Claude AI · Prompt Engineering · Software Architecture**
+- English: **intermediate (B2)**
 
 ---
 
@@ -38,6 +41,7 @@ Senior Software Engineer with 14+ years building backend systems: .NET/C# and Ja
 
 **Backend**
 
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Spring](https://img.shields.io/badge/Spring-6DB33F?style=flat-square&logo=spring&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=c-sharp&logoColor=white)
@@ -70,6 +74,7 @@ Senior Software Engineer with 14+ years building backend systems: .NET/C# and Ja
 ![Azure](https://img.shields.io/badge/Azure-0078D4?style=flat-square&logo=microsoft-azure&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=github-actions&logoColor=white)
 ![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-231F20?style=flat-square&logo=apache-kafka&logoColor=white)
+![Apache Airflow](https://img.shields.io/badge/Apache_Airflow-017CEE?style=flat-square&logo=apache-airflow&logoColor=white)
 
 **AI / Automation**
 
@@ -98,6 +103,7 @@ Senior Software Engineer with 14+ years building backend systems: .NET/C# and Ja
 | Period | Company | Role |
 |---|---|---|
 | 2025 – 2026 | **EfiziAI** (own product) | **Lead AI & Automation Engineer / Solutions Architect** |
+| 2024 – Present | FRACTAL (freelance, evenings) | Software Developer |
 | 2022 – 2025 | SATRACK | Senior Software Engineer |
 | 2021 – 2022 | INGENEO / DOCTUS | Senior Full-Stack Developer |
 | 2020 – 2021 | COXTI | Full-Stack Developer |
@@ -231,11 +237,14 @@ Senior Software Engineer with 14+ years building backend systems: .NET/C# and Ja
 
 Ingeniero de Software Senior con 14+ años construyendo sistemas backend: microservicios .NET/C# y Java detrás de núcleos de telemetría vehicular en tiempo real que procesan millones de eventos al día de más de 100.000 vehículos. Hoy aplico IA generativa (LLM, RAG, agentes) en mis proyectos propios y en builds de referencia.
 
+- En Satrack: **liderazgo técnico** en el último año, en el trabajo sobre la **latencia de los eventos** de más de 100.000 vehículos
+- En Satrack: **Python** en producción para migrar, validar y analizar datos; **Apache Airflow** para tareas programadas relacionadas con Kafka
 - Especializado en arquitecturas distribuidas: **Kafka · Kubernetes · Docker · Azure** (familiaridad práctica con AWS)
-- Backend poliglota: **Java · C#/.NET Core · Node.js · PHP**
+- Backend poliglota: **Python · Java · C#/.NET Core · Node.js · PHP**
 - Frontend moderno: **React · Next.js · Angular · TypeScript**
 - AI/ML aplicado: **LangChain · RAG Systems · Claude API · n8n · Prompt Engineering**
 - Certificaciones (Platzi): **Claude Code · Claude AI · Prompt Engineering · Arquitectura de Software**
+- Inglés: **intermedio (B2)**
 
 ---
 
@@ -243,6 +252,7 @@ Ingeniero de Software Senior con 14+ años construyendo sistemas backend: micros
 
 **Backend**
 
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Spring](https://img.shields.io/badge/Spring-6DB33F?style=flat-square&logo=spring&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=c-sharp&logoColor=white)
@@ -275,6 +285,7 @@ Ingeniero de Software Senior con 14+ años construyendo sistemas backend: micros
 ![Azure](https://img.shields.io/badge/Azure-0078D4?style=flat-square&logo=microsoft-azure&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=github-actions&logoColor=white)
 ![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-231F20?style=flat-square&logo=apache-kafka&logoColor=white)
+![Apache Airflow](https://img.shields.io/badge/Apache_Airflow-017CEE?style=flat-square&logo=apache-airflow&logoColor=white)
 
 **IA / Automatización**
 
@@ -303,6 +314,7 @@ Ingeniero de Software Senior con 14+ años construyendo sistemas backend: micros
 | Período | Empresa | Rol |
 |---|---|---|
 | 2025 – 2026 | **EfiziAI** (producto propio) | **Lead AI & Automation Engineer / Solutions Architect** |
+| 2024 – Actualidad | FRACTAL (freelance, noches) | Desarrollador de Software |
 | 2022 – 2025 | SATRACK | Senior Software Engineer |
 | 2021 – 2022 | INGENEO / DOCTUS | Senior Full-Stack Developer |
 | 2020 – 2021 | COXTI | Full-Stack Developer |
