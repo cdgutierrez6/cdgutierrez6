@@ -1,0 +1,9 @@
+{
+  "name": "rastro-demo",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"tests/*.test.mjs\""
+  },
+  "engines": { "node": ">=22" }
+}
