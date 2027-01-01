@@ -1,26 +1,14 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { CUADROS_GIRO, cuadroArrastrado, enVuelta } from '../domain/giro';
-import { useTienda } from '../state/tienda';
 
-const MS_POR_CUADRO = 320;
-
-/** Muestra una tira de vistas como un objeto que gira: solo, arrastrando o con las flechas. */
+/** Muestra una tira de vistas como un objeto que gira solo cuando la persona lo arrastra o usa las flechas. */
 export function Giro({ tira, etiqueta }: { tira: string; etiqueta: string }) {
   const [cuadro, setCuadro] = useState(0);
-  const [tocado, setTocado] = useState(false);
   const arrastre = useRef<{ x: number; cuadro: number } | null>(null);
-  const { pausado } = useTienda();
-
-  useEffect(() => {
-    if (pausado || tocado) return;
-    const reloj = window.setInterval(() => setCuadro((c) => enVuelta(c + 1)), MS_POR_CUADRO);
-    return () => window.clearInterval(reloj);
-  }, [pausado, tocado]);
 
   const alBajar = (e: PointerEvent<HTMLDivElement>) => {
     arrastre.current = { x: e.clientX, cuadro };
     e.currentTarget.setPointerCapture(e.pointerId);
-    setTocado(true);
   };
   const alMover = (e: PointerEvent<HTMLDivElement>) => {
     if (arrastre.current) setCuadro(cuadroArrastrado(arrastre.current.cuadro, e.clientX - arrastre.current.x));
@@ -30,7 +18,6 @@ export function Giro({ tira, etiqueta }: { tira: string; etiqueta: string }) {
   };
   const alTeclear = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    setTocado(true);
     setCuadro((c) => enVuelta(c + (e.key === 'ArrowLeft' ? -1 : 1)));
   };
 
