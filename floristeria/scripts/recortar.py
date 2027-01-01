@@ -46,6 +46,8 @@ def guardar_giro(origen: Path, destino: Path) -> None:
     for i, vista in enumerate(vistas):
         tira.paste(vista, (i * lienzo[0] + (lienzo[0] - vista.width) // 2, lienzo[1] - vista.height))
     tira.save(destino, 'WEBP', quality=86)
+    # La foto fija es la vista de frente de la misma hoja: así ficha, tarjeta y giro muestran el mismo ramo.
+    vistas[0].save(RAIZ / 'src' / 'assets' / 'fotos' / destino.name, 'WEBP', quality=88)
     print(destino.name, tira.size, destino.stat().st_size // 1024, 'KB')
 
 
