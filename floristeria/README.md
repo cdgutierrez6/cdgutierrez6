@@ -26,6 +26,7 @@ npm run preview    # sirve dist/ con las mismas cabeceras de seguridad de produc
 | Precios por tallo del armador | `src/data/armador.ts` |
 | Rangos de bodas y 15 años | `src/data/eventos.ts` |
 | Fotos reales (`<id-del-producto>.webp/jpg/png`) | `src/assets/fotos/` |
+| Vistas para girar (tira de 8 cuadros, `<id>.webp`) | `src/assets/giros/`, generadas con `python scripts/recortar.py` desde `arte/giros/` |
 | Confirmar las promesas de las preguntas frecuentes y el aviso de datos | `src/components/Extras.tsx` |
 
 Además: verifica que el nombre "Bruma Flora" esté libre ante la SIC antes de usarlo como marca.
