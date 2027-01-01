@@ -100,6 +100,9 @@ export class EscenaPrincipal {
   private pendientes: number[] = OCASIONES.map((_, i) => i);
   private seleccion = 0;
   private anguloAnillo = 0;
+  /** Puestos que el dedo o el mouse están corriendo el carrusel en este momento. */
+  private arrastre = 0;
+  private readonly presion = new Vector2();
 
   private readonly arco = new Group();
   private readonly arcoCentro = new Group();
@@ -175,6 +178,11 @@ export class EscenaPrincipal {
     const ocasion = OCASIONES[i]!;
     this.objetivoLuz.set(ocasion.luz);
     this.objetivoBruma.set(ocasion.bruma);
+    this.pedirCuadro();
+  }
+
+  arrastrarAnillo(puestos: number): void {
+    this.arrastre = puestos;
     this.pedirCuadro();
   }
 
@@ -497,6 +505,7 @@ export class EscenaPrincipal {
     };
     window.addEventListener('pointermove', mover, { ...senal, passive: true });
     window.addEventListener('pointerdown', mover, { ...senal, passive: true });
+    window.addEventListener('pointerdown', (e) => this.presion.set(e.clientX, e.clientY), { ...senal, passive: true });
     window.addEventListener('pointerup', (e) => {
       if (e.pointerType !== 'mouse') this.punteroActivo = false;
     }, senal);
@@ -507,6 +516,8 @@ export class EscenaPrincipal {
   }
 
   private tocar(e: MouseEvent): void {
+    // Al terminar de arrastrar el navegador también dispara un clic: no es un toque.
+    if (Math.hypot(e.clientX - this.presion.x, e.clientY - this.presion.y) > 8) return;
     const destino = e.target as Element | null;
     if (!destino?.closest('[data-escena]') || destino.closest('a,button,input,select,textarea,label,form')) return;
     this.rayo.setFromCamera(
@@ -651,7 +662,7 @@ export class EscenaPrincipal {
 
   private animarAnillo(dt: number, t: number, k: number): void {
     const paso = (Math.PI * 2) / OCASIONES.length;
-    let diferencia = -this.seleccion * paso - this.anguloAnillo;
+    let diferencia = (this.arrastre - this.seleccion) * paso - this.anguloAnillo;
     diferencia = Math.atan2(Math.sin(diferencia), Math.cos(diferencia));
     this.anguloAnillo += diferencia * k;
     this.anillo.rotation.y = this.anguloAnillo;

@@ -106,6 +106,10 @@ main, .pie { position: relative; z-index: 1; }
 
 /* ───── Ocasiones ───── */
 .ocasiones { height: 100svh; min-height: 620px; display: flex; flex-direction: column; justify-content: space-between; padding: 5rem 1rem 1.25rem; color: #fff; }
+/* pan-y: la página sigue bajando con el dedo; el gesto horizontal es del carrusel. */
+.ocasiones { touch-action: pan-y pinch-zoom; user-select: none; cursor: grab; }
+.ocasiones:active { cursor: grabbing; }
+.pista-deslizar { margin: 0; font-size: 0.8rem; opacity: 0.65; }
 .titulo { text-align: center; max-width: 40rem; margin: 0 auto 2rem; }
 .titulo h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); }
 .titulo.claro { margin-bottom: 0; text-shadow: 0 4px 24px rgba(20,5,25,.8); }
