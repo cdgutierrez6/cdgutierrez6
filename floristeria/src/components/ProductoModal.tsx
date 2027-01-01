@@ -3,13 +3,12 @@ import { productoPorId } from '../data/catalogo';
 import { EXTRAS } from '../data/extras';
 import { pesos } from '../domain/dinero';
 import { useTienda } from '../state/tienda';
-import { altDe, imagenDe, tieneFoto, Visor3D } from './comunes';
+import { VistaProducto } from './comunes';
 
 export function ProductoModal() {
   const { productoAbierto, verProducto, agregarAlCarrito, setCarritoAbierto } = useTienda();
   const dialogo = useRef<HTMLDialogElement>(null);
   const [extras, setExtras] = useState<readonly string[]>([]);
-  const [en3d, setEn3d] = useState(false);
   const producto = productoAbierto ? productoPorId(productoAbierto) : undefined;
 
   useEffect(() => {
@@ -17,7 +16,6 @@ export function ProductoModal() {
     if (!d) return;
     if (producto && !d.open) {
       setExtras([]);
-      setEn3d(false);
       d.showModal();
     } else if (!producto && d.open) {
       d.close();
@@ -43,16 +41,7 @@ export function ProductoModal() {
         <div className="modal-cuerpo">
           <button type="button" className="cerrar" onClick={() => verProducto(null)} aria-label="Cerrar">×</button>
           <div className="modal-vista">
-            {tieneFoto(producto.id) && !en3d ? (
-              <img src={imagenDe(producto)} alt={altDe(producto)} />
-            ) : (
-              <Visor3D key={producto.id} arreglo={producto.arreglo} respaldo={imagenDe(producto)} etiqueta={producto.nombre} />
-            )}
-            {tieneFoto(producto.id) && (
-              <button type="button" className="boton chico alternar" onClick={() => setEn3d((v) => !v)}>
-                {en3d ? 'Ver foto' : 'Girar en 3D'}
-              </button>
-            )}
+            <VistaProducto key={producto.id} producto={producto} />
           </div>
           <div className="modal-info">
             <h2 id="modal-titulo">{producto.nombre}</h2>

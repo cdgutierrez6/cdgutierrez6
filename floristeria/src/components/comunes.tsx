@@ -1,25 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CATALOGO, type Producto } from '../data/catalogo';
+import { fotoDe, giroDe } from '../data/fotos';
+import { Giro } from './Giro';
 import { useTienda } from '../state/tienda';
 import type { Arreglo3D } from '../domain/tipos';
 import type { Visor } from '../three/visor';
 
-// Renders generados + fotos reales. Una foto con el mismo nombre del producto reemplaza al render.
-const fotos = import.meta.glob<string>('../assets/fotos/*.{webp,jpg,jpeg,png}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
-
-const fotoDe = (id: string): string | undefined =>
-  Object.entries(fotos).find(([ruta]) => ruta.split('/').pop()?.replace(/\.\w+$/, '') === id)?.[1];
-
+// Renders generados + fotos. Una foto con el mismo nombre del producto reemplaza al render.
 export const tieneFoto = (id: string): boolean => fotoDe(id) !== undefined;
 
 export const imagenDe = (producto: Producto): string => fotoDe(producto.id) ?? `./img/render/${producto.id}.webp`;
 
 export const altDe = (producto: Producto): string =>
-  fotoDe(producto.id) ? producto.nombre : `${producto.nombre}: ilustración 3D de referencia`;
+  fotoDe(producto.id) ? `${producto.nombre}: imagen de referencia` : `${producto.nombre}: ilustración 3D de referencia`;
 
 export const hayFotos = CATALOGO.some((p) => fotoDe(p.id));
 
@@ -107,5 +100,28 @@ export function Visor3D({ arreglo, respaldo, etiqueta }: { arreglo: Arreglo3D; r
       <canvas ref={lienzo} tabIndex={0} role="img" aria-label={`${etiqueta}. Arrastra o usa las flechas para girar.`} />
       {estado === 'listo' && <span className="pista-girar">↔ Arrastra para girar</span>}
     </div>
+  );
+}
+
+/** La foto del producto, con opción de girarlo en 3D; sin foto, directamente el 3D. */
+export function VistaProducto({ producto }: { producto: Producto }) {
+  const [en3d, setEn3d] = useState(false);
+  const foto = tieneFoto(producto.id);
+  const tira = giroDe(producto.id);
+  return (
+    <>
+      {tira && !en3d ? (
+        <Giro key={producto.id} tira={tira} etiqueta={altDe(producto)} />
+      ) : foto && !en3d ? (
+        <img className="foto-producto" src={imagenDe(producto)} alt={altDe(producto)} />
+      ) : (
+        <Visor3D key={producto.id} arreglo={producto.arreglo} respaldo={imagenDe(producto)} etiqueta={producto.nombre} />
+      )}
+      {(foto || tira) && (
+        <button type="button" className="boton chico alternar" onClick={() => setEn3d((v) => !v)}>
+          {en3d ? 'Ver foto' : 'Ver dibujo 3D'}
+        </button>
+      )}
+    </>
   );
 }

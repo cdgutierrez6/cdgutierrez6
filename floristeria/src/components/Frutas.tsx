@@ -3,7 +3,7 @@ import type { Coleccion } from '../data/catalogo';
 import { COLECCIONES, FRUTALES } from '../data/frutales';
 import { pesos } from '../domain/dinero';
 import { useTienda } from '../state/tienda';
-import { Deriva, imagenDe, Titulo, Visor3D } from './comunes';
+import { Deriva, imagenDe, Titulo, VistaProducto } from './comunes';
 
 /** Flores con frutas: se elige una cesta o caja y se arma en 3D al frente. */
 export function Frutas() {
@@ -32,7 +32,7 @@ export function Frutas() {
 
         <div className="armador">
           <div className="escaparate">
-            <Visor3D arreglo={producto.arreglo} respaldo={imagenDe(producto)} etiqueta={producto.nombre} />
+            <VistaProducto key={producto.id} producto={producto} />
             <div className="resumen cristal">
               <div>
                 <small>{producto.nombre}</small>

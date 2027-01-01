@@ -211,7 +211,7 @@ main, .pie { position: relative; z-index: 1; }
 .canastas li:hover { transform: translateX(-4px); }
 .canastas li.activa { border-color: var(--rosa); }
 .canastas .elegir { display: grid; grid-template-columns: 92px 1fr; gap: 0.9rem; align-items: center; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
-.canastas img { width: 92px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #fff 0%, #fbe8d2 100%); }
+.canastas img { width: 92px; height: auto; aspect-ratio: 4 / 5; object-fit: contain; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #fff 0%, #fbe8d2 100%); }
 .canastas strong { display: block; font-family: var(--serif); font-size: 1.2rem; font-weight: 500; line-height: 1.25; }
 .canastas small { display: block; color: var(--gris); font-size: 0.82rem; line-height: 1.45; margin: 0.2rem 0 0.35rem; }
 .canastas b { font-size: 1rem; }
@@ -278,7 +278,13 @@ body:has(dialog[open]) { overflow: hidden; }
 .modal-cuerpo > .cerrar { position: absolute; top: .7rem; right: .7rem; z-index: 3; }
 .modal-vista { position: relative; min-height: 460px; background: radial-gradient(circle at 50% 38%, #fff 0%, #f6e0e3 55%, #dcc4da 100%); }
 .modal-vista > .visor { position: absolute; inset: 0; min-height: 0; }
-.modal-vista > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.modal-vista > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 1rem; }
+.giro { position: relative; width: 100%; height: 100%; min-height: 320px; display: grid; place-items: center; container-type: size; cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; }
+.giro:active { cursor: grabbing; }
+.giro-cuadro { height: min(94cqh, 100cqw * var(--proporcion, 1.15)); aspect-ratio: var(--cuadro, 0.88); max-width: 100%; background-repeat: no-repeat; }
+.modal-vista > .giro { position: absolute; inset: 0; min-height: 0; }
+.escaparate .giro { min-height: 0; }
+.escaparate > .foto-producto { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .alternar { position: absolute; left: .7rem; top: .7rem; z-index: 2; background: rgba(30,15,36,.85); color: #fff; }
 .modal-info { padding: 2rem 1.6rem 1.6rem; }
 .modal-info h2 { font-size: 1.9rem; padding-right: 2rem; }

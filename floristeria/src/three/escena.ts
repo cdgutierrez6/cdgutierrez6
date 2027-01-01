@@ -26,6 +26,8 @@ import {
   Scene,
   Sprite,
   SpriteMaterial,
+  SRGBColorSpace,
+  TextureLoader,
   TorusGeometry,
   TubeGeometry,
   Vector2,
@@ -34,7 +36,9 @@ import {
 } from 'three';
 import { productoPorId } from '../data/catalogo';
 import type { TipoEvento } from '../data/eventos';
+import { fotoDe, giroDe } from '../data/fotos';
 import { OCASIONES } from '../data/ocasiones';
+import { CUADROS_GIRO, enVuelta } from '../domain/giro';
 import type { Arreglo3D, OcasionId, TipoFlor } from '../domain/tipos';
 import { aligerar, crearArreglo, liberar } from './arreglos';
 import { crearRenderer, equipoModesto, iluminar, MATERIAL, texturaSuave, type Luces } from './estudio';
@@ -418,7 +422,9 @@ export class EscenaPrincipal {
   private crearItemAnillo(i: number): void {
     const ocasion = OCASIONES[i]!;
     const producto = productoPorId(ocasion.muestra)!;
-    const { grupo } = crearArreglo(aligerar(producto.arreglo, this.ligero ? 7 : 10));
+    const tira = giroDe(producto.id);
+    const imagen = tira ?? fotoDe(producto.id);
+    const grupo = imagen ? this.laminaFoto(imagen, tira ? CUADROS_GIRO : 1) : crearArreglo(aligerar(producto.arreglo, this.ligero ? 7 : 10)).grupo;
     const caja = new Box3().setFromObject(grupo);
     const medida = caja.getSize(new Vector3());
     const escala = Math.min(2.5 / medida.y, 2.4 / Math.max(medida.x, 0.1));
@@ -442,6 +448,29 @@ export class EscenaPrincipal {
     item.rotation.y = a;
     this.anillo.add(item);
     this.itemsAnillo.push({ grupo: item, id: ocasion.id });
+  }
+
+  /** Una foto recortada como figura plana dentro de la escena, de 2.5 de alto. */
+  private laminaFoto(url: string, cuadros: number): Group {
+    const material = new MeshBasicMaterial({ transparent: true, alphaTest: 0.05, opacity: 0, toneMapped: false });
+    const plano = new Mesh(new PlaneGeometry(2.5, 2.5), material);
+    // Hasta que carga no se ve; al cargar toma la proporción real de la imagen.
+    new TextureLoader().load(url, (textura) => {
+      textura.colorSpace = SRGBColorSpace;
+      textura.repeat.x = 1 / cuadros;
+      material.map = textura;
+      material.opacity = 1;
+      material.needsUpdate = true;
+      const { width, height } = textura.image as HTMLImageElement;
+      plano.scale.x = width / cuadros / height;
+      this.pedirCuadro();
+    });
+    const grupo = new Group();
+    grupo.userData.foto = true;
+    grupo.userData.material = material;
+    grupo.userData.cuadros = cuadros;
+    grupo.add(plano);
+    return grupo;
   }
 
   private crearLluvia(): InstancedMesh {
@@ -675,7 +704,13 @@ export class EscenaPrincipal {
       grupo.scale.setScalar(actual + (objetivo - actual) * k);
       grupo.position.y += ((activa ? 0.25 + Math.sin(t * 1.4) * 0.08 : 0) - grupo.position.y) * k;
       const modelo = grupo.children[0]!;
-      if (activa) modelo.rotation.y += dt * 0.5;
+      // Una foto es plana: mira siempre a la cámara. Con varias vistas, la elegida las recorre y así gira.
+      if (modelo.userData.foto) {
+        const gira = (modelo.userData.cuadros as number) > 1;
+        modelo.rotation.y = -this.anillo.rotation.y - grupo.rotation.y + (activa && !gira ? Math.sin(t * 0.7) * 0.22 : 0);
+        const textura = (modelo.userData.material as MeshBasicMaterial).map;
+        if (textura && gira) textura.offset.x = (activa ? enVuelta(Math.floor(t * 3)) : 0) / CUADROS_GIRO;
+      } else if (activa) modelo.rotation.y += dt * 0.5;
       else modelo.rotation.y *= 1 - k;
     }
   }
