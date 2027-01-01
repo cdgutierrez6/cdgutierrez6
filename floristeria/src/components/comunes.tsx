@@ -1,0 +1,108 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { CATALOGO, type Producto } from '../data/catalogo';
+import { useTienda } from '../state/tienda';
+import type { Arreglo3D } from '../domain/tipos';
+import type { Visor } from '../three/visor';
+
+// Renders generados + fotos reales. Una foto con el mismo nombre del producto reemplaza al render.
+const fotos = import.meta.glob<string>('../assets/fotos/*.{webp,jpg,jpeg,png}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+const fotoDe = (id: string): string | undefined =>
+  Object.entries(fotos).find(([ruta]) => ruta.split('/').pop()?.replace(/\.\w+$/, '') === id)?.[1];
+
+export const tieneFoto = (id: string): boolean => fotoDe(id) !== undefined;
+
+export const imagenDe = (producto: Producto): string => fotoDe(producto.id) ?? `./img/render/${producto.id}.webp`;
+
+export const altDe = (producto: Producto): string =>
+  fotoDe(producto.id) ? producto.nombre : `${producto.nombre}: ilustración 3D de referencia`;
+
+export const hayFotos = CATALOGO.some((p) => fotoDe(p.id));
+
+export function Titulo({ sobre, children, texto }: { sobre: string; children: ReactNode; texto?: string }) {
+  return (
+    <header className="titulo aparece">
+      <p className="sobre">{sobre}</p>
+      <h2>{children}</h2>
+      {texto && <p className="bajada">{texto}</p>}
+    </header>
+  );
+}
+
+/** Pétalos decorativos que derivan sobre las secciones sin escena 3D. */
+export function Deriva({ cantidad = 9 }: { cantidad?: number }) {
+  return (
+    <div className="deriva" aria-hidden="true">
+      {Array.from({ length: cantidad }, (_, i) => (
+        <span
+          key={i}
+          style={{
+            left: `${(i * 37 + 11) % 100}%`,
+            animationDelay: `${-((i * 7.3) % 22)}s`,
+            animationDuration: `${17 + ((i * 5) % 13)}s`,
+            scale: `${0.6 + ((i * 3) % 7) / 10}`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Carga el visor 3D solo cuando hace falta; mientras tanto (o sin WebGL) muestra la imagen. */
+export function Visor3D({ arreglo, respaldo, etiqueta }: { arreglo: Arreglo3D; respaldo?: string; etiqueta: string }) {
+  const lienzo = useRef<HTMLCanvasElement>(null);
+  const visor = useRef<Visor | null>(null);
+  const [estado, setEstado] = useState<'cargando' | 'listo' | 'sin-3d'>('cargando');
+  const [cerca, setCerca] = useState(false);
+  const { pausado } = useTienda();
+
+  useEffect(() => {
+    const canvas = lienzo.current;
+    if (!canvas) return;
+    const observador = new IntersectionObserver(
+      ([e]) => e?.isIntersecting && setCerca(true),
+      { rootMargin: '400px' },
+    );
+    observador.observe(canvas);
+    return () => observador.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!cerca) return;
+    let vigente = true;
+    void import('../three/visor')
+      .then(({ Visor }) => {
+        if (!vigente || !lienzo.current) return;
+        visor.current = Visor.crear(lienzo.current);
+        setEstado(visor.current ? 'listo' : 'sin-3d');
+      })
+      .catch(() => vigente && setEstado('sin-3d'));
+    return () => {
+      vigente = false;
+      visor.current?.destruir();
+      visor.current = null;
+    };
+  }, [cerca]);
+
+  useEffect(() => {
+    if (estado !== 'listo') return;
+    visor.current?.setPausado(pausado);
+  }, [pausado, estado]);
+
+  useEffect(() => {
+    if (estado === 'listo') visor.current?.mostrar(arreglo);
+  }, [arreglo, estado]);
+
+  return (
+    <div className="visor">
+      {estado !== 'listo' && respaldo && <img src={respaldo} alt="" />}
+      {estado === 'sin-3d' && !respaldo && <p className="sin-3d">Tu navegador no puede mostrar la vista 3D. Puedes armar y pedir tu ramo igualmente.</p>}
+      <canvas ref={lienzo} tabIndex={0} role="img" aria-label={`${etiqueta}. Arrastra o usa las flechas para girar.`} />
+      {estado === 'listo' && <span className="pista-girar">↔ Arrastra para girar</span>}
+    </div>
+  );
+}
