@@ -10,7 +10,10 @@ from PIL import Image, ImageFilter
 
 RAIZ = Path(__file__).resolve().parent.parent
 LADO_MAXIMO = 900
-COLUMNAS, FILAS = 4, 2
+# Hojas de vistas: arte/giros trae 4x2 (8 vistas) y arte/giros16 trae 4x4 (16 vistas).
+HOJAS = {'giros': (4, 2), 'giros16': (4, 4)}
+# Lado máximo de cada cuadro: así 16 en fila no pasan de 8192 px, el tope de muchos celulares.
+CUADRO_MAXIMO = 512
 # Hasta FONDO de distancia al azul puro es fondo; desde OPACO es flor. Entre ambos se suaviza.
 FONDO, OPACO = 100, 190
 
@@ -32,22 +35,25 @@ def ajustada(imagen: Image.Image) -> Image.Image:
     return imagen.crop(imagen.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox())
 
 
-def guardar_giro(origen: Path, destino: Path) -> None:
-    """Hoja de vistas (4 columnas x 2 filas) -> tira horizontal de cuadros iguales, apoyados abajo."""
+def guardar_giro(origen: Path, columnas: int, filas: int) -> None:
+    """Hoja de vistas -> tira horizontal `<id>.<cuadros>.webp` de cuadros iguales, apoyados abajo."""
     hoja = Image.open(origen)
-    ancho, alto = hoja.width // COLUMNAS, hoja.height // FILAS
+    ancho, alto = hoja.width // columnas, hoja.height // filas
     vistas = [
         ajustada(sin_fondo(hoja.crop((c * ancho, f * alto, (c + 1) * ancho, (f + 1) * alto))))
-        for f in range(FILAS)
-        for c in range(COLUMNAS)
+        for f in range(filas)
+        for c in range(columnas)
     ]
+    destino = RAIZ / 'src' / 'assets' / 'giros' / f'{origen.stem}.{len(vistas)}.webp'
+    for vista in vistas:
+        vista.thumbnail((CUADRO_MAXIMO, CUADRO_MAXIMO), Image.LANCZOS)
     lienzo = (max(v.width for v in vistas), max(v.height for v in vistas))
     tira = Image.new('RGBA', (lienzo[0] * len(vistas), lienzo[1]))
     for i, vista in enumerate(vistas):
         tira.paste(vista, (i * lienzo[0] + (lienzo[0] - vista.width) // 2, lienzo[1] - vista.height))
     tira.save(destino, 'WEBP', quality=86)
     # La foto fija es la vista de frente de la misma hoja: así ficha, tarjeta y giro muestran el mismo ramo.
-    vistas[0].save(RAIZ / 'src' / 'assets' / 'fotos' / destino.name, 'WEBP', quality=88)
+    vistas[0].save(RAIZ / 'src' / 'assets' / 'fotos' / f'{origen.stem}.webp', 'WEBP', quality=88)
     print(destino.name, tira.size, destino.stat().st_size // 1024, 'KB')
 
 
@@ -61,5 +67,6 @@ def recortar(origen: Path, destino: Path) -> None:
 for foto in sorted((RAIZ / 'arte').glob('*.[jp][pn]g')):
     recortar(foto, RAIZ / 'src' / 'assets' / 'fotos' / f'{foto.stem}.webp')
 
-for hoja in sorted((RAIZ / 'arte' / 'giros').glob('*.[jp][pn]g')):
-    guardar_giro(hoja, RAIZ / 'src' / 'assets' / 'giros' / f'{hoja.stem}.webp')
+for carpeta, (columnas, filas) in HOJAS.items():
+    for hoja in sorted((RAIZ / 'arte' / carpeta).glob('*.[jp][pn]g')):
+        guardar_giro(hoja, columnas, filas)

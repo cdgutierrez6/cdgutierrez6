@@ -1,3 +1,5 @@
+import { leerTira } from '../domain/giro';
+
 /** Fotos de producto en src/assets/fotos: el nombre del archivo es el id del producto. */
 const fotos = import.meta.glob<string>('../assets/fotos/*.{webp,jpg,jpeg,png}', {
   eager: true,
@@ -11,4 +13,15 @@ export const fotoDe = (id: string): string | undefined =>
 /** Tiras con las vistas de cada producto en src/assets/giros, para girarlo. */
 const giros = import.meta.glob<string>('../assets/giros/*.webp', { eager: true, query: '?url', import: 'default' });
 
-export const giroDe = (id: string): string | undefined => giros[`../assets/giros/${id}.webp`];
+export interface Tira {
+  readonly url: string;
+  readonly cuadros: number;
+}
+
+const tiras = new Map<string, Tira>();
+for (const [ruta, url] of Object.entries(giros)) {
+  const tira = leerTira(ruta);
+  if (tira) tiras.set(tira.id, { url, cuadros: tira.cuadros });
+}
+
+export const giroDe = (id: string): Tira | undefined => tiras.get(id);

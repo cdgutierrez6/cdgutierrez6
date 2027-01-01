@@ -1,8 +1,9 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { CUADROS_GIRO, cuadroArrastrado, enVuelta } from '../domain/giro';
+import type { Tira } from '../data/fotos';
+import { cuadroArrastrado, enVuelta } from '../domain/giro';
 
 /** Muestra una tira de vistas como un objeto que gira solo cuando la persona lo arrastra o usa las flechas. */
-export function Giro({ tira, etiqueta }: { tira: string; etiqueta: string }) {
+export function Giro({ tira: { url, cuadros }, etiqueta }: { tira: Tira; etiqueta: string }) {
   const [cuadro, setCuadro] = useState(0);
   const arrastre = useRef<{ x: number; cuadro: number } | null>(null);
 
@@ -11,14 +12,14 @@ export function Giro({ tira, etiqueta }: { tira: string; etiqueta: string }) {
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const alMover = (e: PointerEvent<HTMLDivElement>) => {
-    if (arrastre.current) setCuadro(cuadroArrastrado(arrastre.current.cuadro, e.clientX - arrastre.current.x));
+    if (arrastre.current) setCuadro(cuadroArrastrado(arrastre.current.cuadro, e.clientX - arrastre.current.x, cuadros));
   };
   const soltar = () => {
     arrastre.current = null;
   };
   const alTeclear = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    setCuadro((c) => enVuelta(c + (e.key === 'ArrowLeft' ? -1 : 1)));
+    setCuadro((c) => enVuelta(c + (e.key === 'ArrowLeft' ? -1 : 1), cuadros));
   };
 
   return (
@@ -28,7 +29,7 @@ export function Giro({ tira, etiqueta }: { tira: string; etiqueta: string }) {
     >
       <div
         className="giro-cuadro"
-        style={{ backgroundImage: `url("${tira}")`, backgroundSize: `${CUADROS_GIRO * 100}% 100%`, backgroundPositionX: `${(cuadro / (CUADROS_GIRO - 1)) * 100}%` }}
+        style={{ backgroundImage: `url("${url}")`, backgroundSize: `${cuadros * 100}% 100%`, backgroundPositionX: `${(cuadro / (cuadros - 1)) * 100}%` }}
       />
       <span className="pista-girar">↔ Arrastra para girar</span>
     </div>
