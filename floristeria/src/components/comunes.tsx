@@ -23,6 +23,9 @@ export const altDe = (producto: Producto): string =>
 
 export const hayFotos = CATALOGO.some((p) => fotoDe(p.id));
 
+/** Dirección de esta página, sin anclas: sale del navegador, así que no hay que cambiarla al publicar o estrenar dominio. */
+export const direccionTienda = (): string => window.location.origin + window.location.pathname;
+
 export function Titulo({ sobre, children, texto }: { sobre: string; children: ReactNode; texto?: string }) {
   return (
     <header className="titulo aparece">

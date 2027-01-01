@@ -80,3 +80,8 @@ export function fechaLarga(fecha: string): string {
     month: 'long',
   }).format(aUtc(fecha));
 }
+
+/** Sin día de la semana: sirve para fechas que se repiten cada año. */
+export function diaYMes(fecha: string): string {
+  return new Intl.DateTimeFormat('es-CO', { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(aUtc(fecha));
+}

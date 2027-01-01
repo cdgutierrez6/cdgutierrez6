@@ -1,6 +1,6 @@
 import { ITEMS_EVENTO, type TipoEvento } from '../data/eventos';
 import { pesos } from './dinero';
-import { fechaLarga } from './entrega';
+import { diaYMes, fechaLarga } from './entrega';
 
 export type Seleccion = Readonly<Record<string, number>>;
 
@@ -19,6 +19,9 @@ export function rangoCotizacion(evento: TipoEvento, seleccion: Seleccion): { min
 }
 
 const NOMBRES: Readonly<Record<TipoEvento, string>> = { boda: 'boda', quince: 'fiesta de 15 años', otro: 'evento' };
+
+/** En el cotizador el nombre escrito es el del cliente, no el del festejado: el recordatorio nombra el evento. */
+export const motivoEvento = (evento: TipoEvento): string => `mi ${NOMBRES[evento]}`;
 
 export interface DatosCotizacion {
   readonly nombre: string;
@@ -50,8 +53,15 @@ export function mensajeCotizacion(
   ].join('\n');
 }
 
+export interface TiendaRecordatorio {
+  readonly nombre: string;
+  /** Dirección pública de la página: el recordatorio lleva al cliente de vuelta a ella. */
+  readonly url: string;
+}
+
 /** Enlace de Google Calendar con un recordatorio anual, dos días antes de la fecha especial. */
-export function enlaceRecordatorio(nombre: string, fecha: string): string {
+export function enlaceRecordatorio(nombre: string, fecha: string, tienda: TiendaRecordatorio): string {
+  const dia = diaYMes(fecha);
   const inicio = new Date(`${fecha}T00:00:00Z`);
   inicio.setUTCDate(inicio.getUTCDate() - 2);
   const fin = new Date(inicio);
@@ -59,8 +69,12 @@ export function enlaceRecordatorio(nombre: string, fecha: string): string {
   const compacta = (d: Date): string => d.toISOString().slice(0, 10).replaceAll('-', '');
   const parametros = new URLSearchParams({
     action: 'TEMPLATE',
-    text: `Flores para ${nombre}`,
-    details: 'En dos días es una fecha especial: es buen momento para pedir las flores.',
+    text: `Flores para ${nombre} · ${dia}`,
+    details: [
+      `El ${dia} es la fecha especial de ${nombre}: es buen momento para pedir las flores.`,
+      '',
+      `Pídelas en ${tienda.nombre}: ${tienda.url}`,
+    ].join('\n'),
     dates: `${compacta(inicio)}/${compacta(fin)}`,
     recur: 'RRULE:FREQ=YEARLY',
   });

@@ -5,7 +5,7 @@ import { MAX_TALLOS } from '../data/armador';
 import { OCASIONES } from '../data/ocasiones';
 import { ajustarFlor, precioReceta, RECETA_INICIAL, totalTallos } from './armador';
 import { agregar, cambiarCantidad, MAX_UNIDADES, sanear, subtotal, type Linea } from './carrito';
-import { enlaceRecordatorio, rangoCotizacion } from './cotizacion';
+import { enlaceRecordatorio, motivoEvento, rangoCotizacion } from './cotizacion';
 import { fechaValida, franjasDisponibles, minutosParaCorte, momentoEn, primeraFechaDisponible } from './entrega';
 import { enlaceWhatsApp, mensajePedido, validarPedido, type DatosEntrega } from './pedido';
 
@@ -121,15 +121,29 @@ describe('pedido', () => {
 });
 
 describe('eventos y recordatorios', () => {
+  const TIENDA = { nombre: 'Mi Tienda', url: 'https://ejemplo.test/' };
+
   it('calcula el rango respetando límites', () => {
     const r = rangoCotizacion('boda', { 'ramo-novia': 5, centros: 10 });
     expect(r).toEqual({ minimo: 220000 + 800000, maximo: 380000 + 1600000, items: 2 });
   });
 
   it('crea el recordatorio anual dos días antes', () => {
-    const url = enlaceRecordatorio('mamá', '2027-03-01');
+    const url = enlaceRecordatorio('mamá', '2027-03-01', TIENDA);
     expect(url).toContain('dates=20270227%2F20270228');
     expect(url).toContain('FREQ%3DYEARLY');
+  });
+
+  it('en eventos nombra la celebración, también al cambiar de año', () => {
+    const parametros = new URL(enlaceRecordatorio(motivoEvento('boda'), '2027-01-01', TIENDA)).searchParams;
+    expect(parametros.get('dates')).toBe('20261230/20261231');
+    expect(parametros.get('details')).toContain('la fecha especial de mi boda');
+  });
+
+  it('el recordatorio dice para quién, la fecha y lleva de vuelta a la tienda', () => {
+    const parametros = new URL(enlaceRecordatorio('mamá', '2027-03-01', TIENDA)).searchParams;
+    expect(parametros.get('text')).toBe('Flores para mamá · 1 de marzo');
+    expect(parametros.get('details')).toContain('Pídelas en Mi Tienda: https://ejemplo.test/');
   });
 });
 

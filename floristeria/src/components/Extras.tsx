@@ -4,7 +4,7 @@ import { PLANES } from '../data/extras';
 import { enlaceRecordatorio } from '../domain/cotizacion';
 import { pesos } from '../domain/dinero';
 import { useTienda } from '../state/tienda';
-import { Deriva, Titulo } from './comunes';
+import { Deriva, direccionTienda, Titulo } from './comunes';
 import { Logo } from './Encabezado';
 
 export function Suscripcion() {
@@ -81,7 +81,7 @@ export function Ayuda() {
             <label>¿Para quién?<input value={quien} onChange={(e) => setQuien(e.target.value)} placeholder="Mamá, mi pareja…" maxLength={40} /></label>
             <label>Fecha<input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
             {quien.trim() && fecha ? (
-              <a className="boton primario" href={enlaceRecordatorio(quien.trim(), fecha)} target="_blank" rel="noopener noreferrer">
+              <a className="boton primario" href={enlaceRecordatorio(quien.trim(), fecha, { nombre: NEGOCIO.nombre, url: direccionTienda() })} target="_blank" rel="noopener noreferrer">
                 📅 Crear recordatorio
               </a>
             ) : (

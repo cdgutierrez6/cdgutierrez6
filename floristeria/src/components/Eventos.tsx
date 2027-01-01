@@ -1,11 +1,12 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { NEGOCIO } from '../config/negocio';
 import { ITEMS_EVENTO, type TipoEvento } from '../data/eventos';
-import { enlaceRecordatorio, mensajeCotizacion, rangoCotizacion, type Seleccion } from '../domain/cotizacion';
+import { enlaceRecordatorio, mensajeCotizacion, motivoEvento, rangoCotizacion, type Seleccion } from '../domain/cotizacion';
 import { pesos } from '../domain/dinero';
 import { momentoEn } from '../domain/entrega';
 import { enlaceWhatsApp } from '../domain/pedido';
 import { useTienda } from '../state/tienda';
+import { direccionTienda } from './comunes';
 
 const TIPOS: ReadonlyArray<[TipoEvento, string]> = [['boda', 'Boda'], ['quince', '15 años'], ['otro', 'Otro evento']];
 const ESTILOS = ['Romántico', 'Clásico', 'Campestre', 'Moderno', 'Tropical'];
@@ -90,7 +91,7 @@ export function Eventos({ seccion }: { seccion: RefObject<HTMLElement | null> })
             <button type="button" className="boton primario ancho" disabled>Pedir cotización por WhatsApp</button>
           )}
           {fecha && (
-            <a className="enlace" href={enlaceRecordatorio(nombre || 'el evento', fecha)} target="_blank" rel="noopener noreferrer">
+            <a className="enlace" href={enlaceRecordatorio(motivoEvento(tipo), fecha, { nombre: NEGOCIO.nombre, url: direccionTienda() })} target="_blank" rel="noopener noreferrer">
               📅 Guardar recordatorio en Google Calendar
             </a>
           )}
