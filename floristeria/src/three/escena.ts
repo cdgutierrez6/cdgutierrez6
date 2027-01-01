@@ -26,21 +26,20 @@ import {
   Scene,
   Sprite,
   SpriteMaterial,
-  SRGBColorSpace,
-  TextureLoader,
   TorusGeometry,
   TubeGeometry,
   Vector2,
   Vector3,
   type WebGLRenderer,
 } from 'three';
-import { productoPorId } from '../data/catalogo';
+import { productoPorId, type Producto } from '../data/catalogo';
 import type { TipoEvento } from '../data/eventos';
-import { fotoDe } from '../data/fotos';
+import { escenaDe, fotoDe } from '../data/fotos';
 import { OCASIONES } from '../data/ocasiones';
-import type { Arreglo3D, OcasionId, TipoFlor } from '../domain/tipos';
+import type { OcasionId, TipoFlor } from '../domain/tipos';
 import { aligerar, crearArreglo, liberar } from './arreglos';
 import { crearRenderer, equipoModesto, iluminar, MATERIAL, texturaSuave, type Luces } from './estudio';
+import { arcoFoto, laminaFoto, rosaFoto, type ArcoFoto, type RosaFoto } from './laminas';
 import { azar, cabeza, coloresPetalo, follaje, petalo, petalosRosa, type PetaloRosa } from './flores';
 
 export interface Secciones {
@@ -97,6 +96,8 @@ export class EscenaPrincipal {
   private colorRosa = 0;
   private readonly flotantes: Group[] = [];
   private tallo: Mesh | null = null;
+  private foto: RosaFoto | null = null;
+  private fotoArco: ArcoFoto | null = null;
 
   private readonly anillo = new Group();
   private itemsAnillo: Array<{ grupo: Group; id: OcasionId }> = [];
@@ -228,25 +229,16 @@ export class EscenaPrincipal {
     this.rosaInclinada.rotation.x = 0.98;
     this.rosaInclinada.add(this.rosaGiro);
     this.rosa.add(this.rosaInclinada);
-    this.pintarRosa();
-
-    const tallo = new Mesh(
-      new TubeGeometry(
-        new CatmullRomCurve3([new Vector3(0, -0.05, 0), new Vector3(0.05, -0.7, -0.05), new Vector3(-0.08, -1.9, 0.1)]),
-        24, 0.045, 8,
-      ),
-      new MeshStandardMaterial({ color: '#3f6a37', roughness: 0.55 }),
-    );
-    this.tallo = tallo;
-    this.rosaInclinada.add(tallo);
-    // Las hojas salen a los lados y atrás para no tapar la flor.
-    for (const [i, a] of [0.1, 3.05, 3.9, 4.7, 5.5].entries()) {
-      const rama = new Mesh(follaje(i % 2 ? 'eucalipto' : 'helecho', i), MATERIAL.hoja);
-      rama.position.set(0, -0.45, 0);
-      rama.quaternion.setFromUnitVectors(ARRIBA, new Vector3(Math.cos(a), -0.05, Math.sin(a)).normalize());
-      rama.scale.setScalar(1.05);
-      this.rosaInclinada.add(rama);
+    const hoja = escenaDe('rosa');
+    if (hoja) {
+      // Con foto no hay tallo ni pétalos dibujados: la foto ya trae el cáliz.
+      this.foto = rosaFoto(hoja, 1.9, () => this.pedirCuadro());
+      this.rosa.add(this.foto.grupo);
+    } else {
+      this.pintarRosa();
     }
+
+    if (!this.foto) this.crearTallo();
 
     // Flores lejanas: dan profundidad y se desenfocan con la bruma.
     const lejanas: Array<[TipoFlor, string, number, number, number]> = [
@@ -264,6 +256,26 @@ export class EscenaPrincipal {
       g.scale.setScalar(1.1);
       this.flotantes.push(g);
       this.escena.add(g);
+    }
+  }
+
+  private crearTallo(): void {
+    const tallo = new Mesh(
+      new TubeGeometry(
+        new CatmullRomCurve3([new Vector3(0, -0.05, 0), new Vector3(0.05, -0.7, -0.05), new Vector3(-0.08, -1.9, 0.1)]),
+        24, 0.045, 8,
+      ),
+      new MeshStandardMaterial({ color: '#3f6a37', roughness: 0.55 }),
+    );
+    this.tallo = tallo;
+    this.rosaInclinada.add(tallo);
+    // Las hojas salen a los lados y atrás para no tapar la flor.
+    for (const [i, a] of [0.1, 3.05, 3.9, 4.7, 5.5].entries()) {
+      const rama = new Mesh(follaje(i % 2 ? 'eucalipto' : 'helecho', i), MATERIAL.hoja);
+      rama.position.set(0, -0.45, 0);
+      rama.quaternion.setFromUnitVectors(ARRIBA, new Vector3(Math.cos(a), -0.05, Math.sin(a)).normalize());
+      rama.scale.setScalar(1.05);
+      this.rosaInclinada.add(rama);
     }
   }
 
@@ -296,7 +308,9 @@ export class EscenaPrincipal {
     puntos.push(new Vector3(2.15, 0.5, 0), new Vector3(2.18, -1.1, 0), new Vector3(2.15, -2.9, 0));
     const curva = new CatmullRomCurve3(puntos);
     this.arco.userData.curva = curva;
-    this.arco.add(new Mesh(new TubeGeometry(curva, 120, 0.055, 8), MATERIAL.oro), this.arcoCentro);
+    const marco = new Mesh(new TubeGeometry(curva, 120, 0.055, 8), MATERIAL.oro);
+    marco.userData.marco = true;
+    this.arco.add(marco, this.arcoCentro);
     this.vestirArco('boda');
   }
 
@@ -318,7 +332,20 @@ export class EscenaPrincipal {
     };
     const curva = this.arco.userData.curva as CatmullRomCurve3;
     const rand = azar(tipo.length * 31);
-    const total = this.ligero ? 52 : 86;
+    if (this.fotoArco) {
+      this.arco.remove(this.fotoArco.grupo);
+      liberar(this.fotoArco.grupo);
+    }
+    const imagenArco = escenaDe(`arco-${tipo}`);
+    this.fotoArco = imagenArco ? arcoFoto(imagenArco, 6.1, () => this.pedirCuadro()) : null;
+    if (this.fotoArco) {
+      this.fotoArco.grupo.position.y = 0.05;
+      this.fotoArco.vestir(this.nivelVisible);
+      this.arco.add(this.fotoArco.grupo);
+    }
+    // El marco dorado se ve detrás de las flores que faltan; con foto se ciñe a sus columnas.
+    for (const hijo of this.arco.children) if (hijo.userData.marco) hijo.scale.x = this.fotoArco ? 0.82 : 1;
+    const total = this.fotoArco ? 0 : this.ligero ? 52 : 86;
     for (let i = 0; i < total; i++) {
       const u = (i + 0.5) / total;
       const punto = curva.getPointAt(u);
@@ -353,11 +380,17 @@ export class EscenaPrincipal {
       }
     } else {
       const muestra = productoPorId(tipo === 'quince' ? 'corona-quinceanera' : 'primavera-en-caja')!;
-      const { grupo } = crearArreglo(aligerar(muestra.arreglo, 12));
-      grupo.scale.setScalar(tipo === 'quince' ? 0.82 : 0.6);
-      grupo.rotation.x = tipo === 'quince' ? 0.35 : 0;
-      this.arcoCentro.add(grupo);
+      this.arcoCentro.add(this.figura(muestra, tipo === 'quince' ? 1.7 : 1.9, 12, tipo === 'quince' ? 0.82 : 0.6));
     }
+  }
+
+  /** La foto del producto; sin foto, su dibujo 3D a la escala dada. */
+  private figura(producto: Producto, alto: number, tallos: number, escala: number): Group {
+    const imagen = fotoDe(producto.id);
+    if (imagen) return laminaFoto(imagen, alto, () => this.pedirCuadro());
+    const { grupo } = crearArreglo(aligerar(producto.arreglo, tallos));
+    grupo.scale.setScalar(escala);
+    return grupo;
   }
 
   private mostrarExtra(clave: string, ver: boolean, crear: () => Group): void {
@@ -376,13 +409,12 @@ export class EscenaPrincipal {
 
   private centrosDeMesa(tipo: TipoEvento): Group {
     const grupo = new Group();
-    const base = productoPorId('centro-de-mesa-luz')!.arreglo;
+    const muestra = productoPorId('centro-de-mesa-luz')!;
     const color = tipo === 'quince' ? '#ef7f9f' : tipo === 'boda' ? '#fff3e8' : '#f08a5d';
-    const spec: Arreglo3D = { ...base, flores: [{ tipo: 'rosa', color, cantidad: 7 }] };
+    const dibujo: Producto = { ...muestra, arreglo: { ...muestra.arreglo, flores: [{ tipo: 'rosa', color, cantidad: 7 }] } };
     for (const lado of [-1, 1]) {
-      const centro = crearArreglo(spec).grupo;
-      centro.scale.setScalar(0.5);
-      centro.position.set(lado * 1.35, -2.35, 1.2);
+      const centro = this.figura(dibujo, 1.05, 7, 0.5);
+      centro.position.set(lado * 1.35, -2.2, 1.2);
       const mesa = new Mesh(new CylinderGeometry(0.62, 0.62, 0.07, 32), new MeshStandardMaterial({ color: '#f1e6dd', roughness: 0.7 }));
       mesa.position.set(lado * 1.35, -2.7, 1.2);
       const pata = new Mesh(new CylinderGeometry(0.06, 0.3, 0.6, 16), MATERIAL.oro);
@@ -411,8 +443,7 @@ export class EscenaPrincipal {
   private ramoCentral(tipo: TipoEvento): Group {
     const grupo = new Group();
     const muestra = productoPorId(tipo === 'quince' ? 'quince-primaveras' : 'ramo-novia-nube')!;
-    const { grupo: ramo } = crearArreglo(aligerar(muestra.arreglo, 10));
-    ramo.scale.setScalar(0.62);
+    const ramo = this.figura(muestra, 2, 10, 0.62);
     ramo.position.set(0, -1.55, 0.7);
     grupo.add(ramo);
     return grupo;
@@ -423,7 +454,7 @@ export class EscenaPrincipal {
     const producto = productoPorId(ocasion.muestra)!;
     // Solo la foto de frente: las tiras de giro gastan demasiada memoria gráfica para un celular.
     const imagen = fotoDe(producto.id);
-    const grupo = imagen ? this.laminaFoto(imagen) : crearArreglo(aligerar(producto.arreglo, this.ligero ? 7 : 10)).grupo;
+    const grupo = imagen ? laminaFoto(imagen, 2.5, () => this.pedirCuadro()) : crearArreglo(aligerar(producto.arreglo, this.ligero ? 7 : 10)).grupo;
     const caja = new Box3().setFromObject(grupo);
     const medida = caja.getSize(new Vector3());
     const escala = Math.min(2.5 / medida.y, 2.4 / Math.max(medida.x, 0.1));
@@ -447,26 +478,6 @@ export class EscenaPrincipal {
     item.rotation.y = a;
     this.anillo.add(item);
     this.itemsAnillo.push({ grupo: item, id: ocasion.id });
-  }
-
-  /** Una foto recortada como figura plana dentro de la escena, de 2.5 de alto. */
-  private laminaFoto(url: string): Group {
-    const material = new MeshBasicMaterial({ transparent: true, alphaTest: 0.05, opacity: 0, toneMapped: false });
-    const plano = new Mesh(new PlaneGeometry(2.5, 2.5), material);
-    // Hasta que carga no se ve; al cargar toma la proporción real de la imagen.
-    new TextureLoader().load(url, (textura) => {
-      textura.colorSpace = SRGBColorSpace;
-      material.map = textura;
-      material.opacity = 1;
-      material.needsUpdate = true;
-      const { width, height } = textura.image as HTMLImageElement;
-      plano.scale.x = width / height;
-      this.pedirCuadro();
-    });
-    const grupo = new Group();
-    grupo.userData.foto = true;
-    grupo.add(plano);
-    return grupo;
   }
 
   private crearLluvia(): InstancedMesh {
@@ -552,7 +563,7 @@ export class EscenaPrincipal {
     if (this.progreso < 0.5) {
       if (this.rayo.intersectObject(this.rosa, true).length > 0) {
         this.colorRosa = (this.colorRosa + 1) % COLORES_ROSA.length;
-        this.pintarRosa();
+        if (!this.foto) this.pintarRosa();
         this.apertura = this.pausado ? 1 : 0.08;
         this.lluvia(this.ligero ? 30 : 70);
       }
@@ -669,6 +680,14 @@ export class EscenaPrincipal {
     this.rosaGiro.rotation.y = t * 0.09 + this.hero * 2.4 + this.puntero.x * 0.35;
     this.rosaInclinada.rotation.z = Math.sin(t * 0.5) * 0.035 - this.puntero.x * 0.08;
     this.apertura = Math.min(1.6, this.apertura + dt * 0.55);
+    if (this.foto) {
+      this.foto.mostrar(this.colorRosa, this.pausado ? 1 : this.apertura / 1.3);
+      // Se mueve solo con lo que hace la persona: el desplazamiento y el puntero.
+      this.foto.grupo.rotation.z = -this.puntero.x * 0.1 + this.hero * 0.5;
+      // En celular se achica y sube para no tapar el título.
+      this.foto.grupo.scale.setScalar((this.ancho ? 1 : 0.7) * (1 + this.hero * 0.25));
+      this.foto.grupo.position.y = this.ancho ? 0 : 0.22;
+    }
     this.petalosHeroe.forEach(({ malla, dato, orden }, i) => {
       const a = salida(entre(this.pausado ? 1 : this.apertura * 1.15 - orden));
       const inclinacion = MathUtils.lerp(-0.2, dato.inclinacion, a) + Math.sin(t * 0.9 + i * 0.7) * 0.014;
@@ -711,6 +730,7 @@ export class EscenaPrincipal {
   private animarArco(t: number, k: number): void {
     this.arco.position.x = this.ancho ? -3.1 : 0;
     this.nivelVisible += (this.nivelArco - this.nivelVisible) * k;
+    this.fotoArco?.vestir(this.nivelVisible);
     const visibles = this.floresArco.length * this.nivelVisible;
     this.floresArco.forEach(({ malla, escala }, i) => {
       const a = entre((visibles - i) / 6);
@@ -718,8 +738,10 @@ export class EscenaPrincipal {
       malla.scale.setScalar(Math.max(0.001, escala * salida(a)));
       malla.rotation.z = Math.sin(t * 0.8 + i) * 0.035;
     });
-    this.arcoCentro.rotation.y = Math.sin(t * 0.45) * 0.6;
-    this.arcoCentro.position.y = 0.35 + Math.sin(t * 0.9) * 0.12;
+    // Una foto es plana y no se mueve sola; las argollas dibujadas sí se mecen.
+    const plano = this.arcoCentro.children.some((h) => h.userData.foto);
+    this.arcoCentro.rotation.y = plano ? 0 : Math.sin(t * 0.45) * 0.6;
+    this.arcoCentro.position.y = 0.35 + (plano ? 0 : Math.sin(t * 0.9) * 0.12);
     for (const grupo of this.extrasArco.values()) {
       const a = salida(entre((t - (grupo.userData.nace as number)) * 1.6 + (this.pausado ? 1 : 0)));
       grupo.scale.setScalar(0.6 + a * 0.4);

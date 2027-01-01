@@ -25,3 +25,8 @@ for (const [ruta, url] of Object.entries(giros)) {
 }
 
 export const giroDe = (id: string): Tira | undefined => tiras.get(id);
+
+/** Imágenes de la escena 3D en src/assets/escena (rosa de portada y arcos). */
+const deEscena = import.meta.glob<string>('../assets/escena/*.webp', { eager: true, query: '?url', import: 'default' });
+
+export const escenaDe = (nombre: string): string | undefined => deEscena[`../assets/escena/${nombre}.webp`];

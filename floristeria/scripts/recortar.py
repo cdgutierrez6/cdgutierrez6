@@ -18,13 +18,16 @@ CUADRO_MAXIMO = 512
 FONDO, OPACO = 100, 190
 
 
-def sin_fondo(imagen: Image.Image) -> Image.Image:
+def sin_fondo(imagen: Image.Image, sombras: bool = False) -> Image.Image:
     rgb = np.asarray(imagen.convert('RGB'), dtype=np.float32)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     otros = np.maximum(r, g)
     # Distancia al azul puro, no "cuánto azul hay": así las flores azules pálidas no se borran.
     distancia = np.sqrt(r ** 2 + g ** 2 + (255 - b) ** 2)
     alfa = np.clip((distancia - FONDO) / (OPACO - FONDO), 0, 1)
+    if sombras:
+        # La sombra sobre el fondo sale azul oscura: también es fondo.
+        alfa = np.where((b > 40) & (b > 1.8 * otros + 12), 0, alfa)
     # Quita el reflejo azul, solo en la franja pegada al fondo.
     borde = np.asarray(Image.fromarray(((alfa < 0.5) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
     b = np.where(borde, np.minimum(b, otros), b)
@@ -70,3 +73,14 @@ for foto in sorted((RAIZ / 'arte').glob('*.[jp][pn]g')):
 for carpeta, (columnas, filas) in HOJAS.items():
     for hoja in sorted((RAIZ / 'arte' / carpeta).glob('*.[jp][pn]g')):
         guardar_giro(hoja, columnas, filas)
+
+# Imágenes de la escena 3D. La hoja de la rosa (colores x momentos de apertura) se deja sin
+# recortar por celda: así todas las celdas siguen alineadas. Los arcos se ajustan a su contorno.
+(RAIZ / 'src' / 'assets' / 'escena').mkdir(exist_ok=True)
+for imagen in sorted((RAIZ / 'arte' / 'escena').glob('*.[jp][pn]g')):
+    salida = sin_fondo(Image.open(imagen), sombras=True)
+    if imagen.stem.startswith('arco-'):
+        salida = ajustada(salida)
+        salida.thumbnail((1280, 1280), Image.LANCZOS)
+    salida.save(RAIZ / 'src' / 'assets' / 'escena' / f'{imagen.stem}.webp', 'WEBP', quality=88)
+    print(imagen.stem, salida.size)
