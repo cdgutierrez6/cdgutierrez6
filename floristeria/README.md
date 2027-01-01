@@ -37,10 +37,10 @@ El nombre también está escrito en `index.html` (título y descripción para bu
 producto. Requiere Playwright (`npm i -D playwright && npx playwright install chromium`).
 Para fotos hiperrealistas, ver [PROMPT_FOTOS.md](PROMPT_FOTOS.md).
 
-## Publicar en Google (Firebase Hosting)
+## Publicar en Google Cloud Run
 
-Ver [PUBLICAR_EN_GOOGLE.md](PUBLICAR_EN_GOOGLE.md). `firebase.json` ya define la carpeta publicada y las
-mismas cabeceras de seguridad que `vercel.json`: si cambias unas, cambia las otras.
+Ver [PUBLICAR_EN_GOOGLE.md](PUBLICAR_EN_GOOGLE.md). `Dockerfile` compila la tienda y `nginx.conf` la sirve
+con las mismas cabeceras de seguridad que `vercel.json`: si cambias unas, cambia las otras.
 
 ## Publicar en Vercel
 

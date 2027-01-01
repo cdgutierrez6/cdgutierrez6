@@ -2,5 +2,3 @@ node_modules/
 dist/
 *.local
 .env*
-.firebase/
-*-debug.log
