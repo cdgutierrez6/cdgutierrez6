@@ -24,6 +24,9 @@ export function ProductoModal() {
     }
   }, [producto]);
 
+  // En una habitación de clínica no suelen permitir velas, y la fruta no va en florero.
+  const complementos = producto?.coleccion ? EXTRAS.filter((e) => e.id !== 'vela' && e.id !== 'florero') : EXTRAS;
+
   const total = producto
     ? producto.precio + EXTRAS.filter((e) => extras.includes(e.id)).reduce((s, e) => s + e.precio, 0)
     : 0;
@@ -55,9 +58,12 @@ export function ProductoModal() {
             <h2 id="modal-titulo">{producto.nombre}</h2>
             <p>{producto.descripcion}</p>
             <ul className="incluye">{producto.incluye.map((i) => <li key={i}>{i}</li>)}</ul>
+            {producto.coleccion === 'recuperacion' && (
+              <p className="clinica">Si va para una clínica, confirma antes que la habitación permita flores y fruta.</p>
+            )}
             <fieldset className="extras">
               <legend>Acompáñalo con</legend>
-              {EXTRAS.map((e) => (
+              {complementos.map((e) => (
                 <label key={e.id} className={extras.includes(e.id) ? 'marcado' : ''}>
                   <input type="checkbox" checked={extras.includes(e.id)} onChange={() => setExtras((x) => (x.includes(e.id) ? x.filter((i) => i !== e.id) : [...x, e.id]))} />
                   <span><span aria-hidden="true">{e.icono}</span> {e.nombre}</span>

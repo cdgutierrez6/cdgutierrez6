@@ -4,6 +4,7 @@ import { Carrito } from './components/Carrito';
 import { Encabezado } from './components/Encabezado';
 import { Eventos } from './components/Eventos';
 import { Ayuda, Pie, Suscripcion } from './components/Extras';
+import { Frutas } from './components/Frutas';
 import { Ocasiones } from './components/Ocasiones';
 import { Cinta, Portada } from './components/Portada';
 import { ProductoModal } from './components/ProductoModal';
@@ -54,6 +55,7 @@ export function App() {
         <Cinta />
         <Ocasiones seccion={ocasiones} />
         <Tienda />
+        <Frutas />
         <Armador />
         <Eventos seccion={eventos} />
         <Suscripcion />

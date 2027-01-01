@@ -5,6 +5,7 @@ import { useTienda } from '../state/tienda';
 const ENLACES = [
   ['#ocasiones', 'Ocasiones'],
   ['#tienda', 'Tienda'],
+  ['#frutas', 'Flores y frutas'],
   ['#armador', 'Arma tu ramo'],
   ['#eventos', 'Bodas y 15'],
 ] as const;

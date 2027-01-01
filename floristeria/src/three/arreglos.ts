@@ -6,6 +6,7 @@ import {
   Color,
   CylinderGeometry,
   DoubleSide,
+  BoxGeometry,
   Float32BufferAttribute,
   Group,
   LatheGeometry,
@@ -23,9 +24,10 @@ import {
   Vector2,
   Vector3,
 } from 'three';
-import type { Arreglo3D, TipoFlor } from '../domain/tipos';
+import type { Arreglo3D, TipoFlor, TipoFruta } from '../domain/tipos';
 import { liso, MATERIAL } from './estudio';
 import { AUREO, azar, cabeza, follaje, matiz, pintar, TAMANO, unir } from './flores';
+import { apilar, BULTO, fruta, type Sitio } from './frutas';
 
 const ARRIBA = new Vector3(0, 1, 0);
 const TALLO = new Color('#4c7a3f');
@@ -243,6 +245,53 @@ function palo(a: Vector3, b: Vector3, radio: number, material: Material): Mesh {
   return m;
 }
 
+function listarFrutas(spec: Arreglo3D): TipoFruta[] {
+  return (spec.frutas ?? []).flatMap((g) => Array.from({ length: g.cantidad }, () => g.tipo));
+}
+
+function ponerFruta(tipo: TipoFruta, posicion: Vector3, giro: number, inclinacion = 0, escala = 1, ladeo = inclinacion * 0.6): Mesh {
+  const malla = new Mesh(fruta(tipo), MATERIAL.fruta);
+  malla.position.copy(posicion);
+  malla.rotation.set(inclinacion, giro, ladeo, 'YXZ');
+  malla.scale.setScalar(escala);
+  malla.userData.escala = escala;
+  return malla;
+}
+
+const esFresa = (tipo: TipoFruta): boolean => tipo === 'fresa' || tipo === 'fresa-chocolate';
+
+/** Las fresas van recostadas, con la punta (y el chocolate) hacia arriba y al frente. */
+function ponerFresa(tipo: TipoFruta, posicion: Vector3, rand: () => number): Mesh {
+  return ponerFruta(tipo, posicion, (rand() - 0.5) * 0.9, -2.1 + (rand() - 0.5) * 0.4, 1.28 + rand() * 0.1, (rand() - 0.5) * 0.7);
+}
+
+/** Ramillete compacto que acompaña a las frutas. */
+function ramillete(grupo: Group, spec: Arreglo3D, flores: Flor[], rand: () => number, centro: Vector3, escala: number): Mesh[] {
+  const ramo = new Group();
+  const { mallas, radio } = cupula(flores, rand, 0, 0.6);
+  ramo.add(...mallas);
+  follajeAlrededor(ramo, spec, radio, 0.04, 7);
+  ramo.position.copy(centro);
+  ramo.scale.setScalar(escala); // acompaña a la fruta sin taparla
+  grupo.add(ramo);
+  return mallas;
+}
+
+/** Paja de relleno que asoma en el fondo de cestas y cajas. */
+function paja(rand: () => number, ancho: number, fondo: number, y: number): Mesh {
+  const color = new Color('#d9b878');
+  const partes = Array.from({ length: 150 }, () => {
+    const a = rand() * Math.PI * 2;
+    const d = Math.sqrt(rand()) * 0.94;
+    const inicio = new Vector3(Math.cos(a) * d * ancho, y + rand() * 0.06, Math.sin(a) * d * fondo);
+    const giro = rand() * Math.PI * 2;
+    const fin = inicio.clone().add(new Vector3(Math.cos(giro) * 0.2, rand() * 0.1, Math.sin(giro) * 0.2));
+    const medio = inicio.clone().lerp(fin, 0.5).add(new Vector3((rand() - 0.5) * 0.1, 0.07, (rand() - 0.5) * 0.1));
+    return pintar(new TubeGeometry(new CatmullRomCurve3([inicio, medio, fin]), 5, 0.009, 3), matiz(color, (rand() - 0.5) * 0.18));
+  });
+  return new Mesh(unir(partes), MATERIAL.hoja);
+}
+
 type Constructor = (grupo: Group, spec: Arreglo3D, flores: Flor[], rand: () => number) => Mesh[];
 
 function enRecipiente(
@@ -312,6 +361,107 @@ const CONSTRUIR: Readonly<Record<Arreglo3D['formato'], Constructor>> = {
     asa.scale.y = 1.55;
     grupo.add(borde, asa, cinta(spec.cinta, 0.02, r * 0.97, 0.5));
     return mallas;
+  },
+  'cesta-frutal': (grupo, spec, flores, rand) => {
+    const R = 1.42;
+    const FONDO = 0.72; // la cesta es ovalada
+    const cesta = new Group();
+    const borde = liso(`#${matiz(spec.papel, -0.08).getHexString()}`, 0.9);
+    const aro = new Mesh(new TorusGeometry(R, 0.085, 10, 72), borde);
+    aro.rotation.x = Math.PI / 2;
+    const asa = new Mesh(new TorusGeometry(R, 0.07, 10, 60, Math.PI), borde);
+    asa.scale.set(1, 1.38, 1);
+    cesta.add(
+      torno([[0.01, -0.72], [R * 0.72, -0.71], [R * 0.9, -0.42], [R, 0]], tejido(spec.papel), 64),
+      aro,
+    );
+    cesta.scale.z = FONDO;
+    asa.position.z = -0.08;
+    grupo.add(cesta, asa, paja(rand, R * 0.96, R * FONDO * 0.96, -0.12));
+
+    const flor = ramillete(grupo, spec, flores, rand, new Vector3(-0.72, 0.5, -0.5), 0.58);
+    const ocupados: Sitio[] = [{ x: -0.72, y: 0.3, z: -0.5, r: 0.38 }];
+
+    const lista = listarFrutas(spec);
+    const piezas: Mesh[] = [];
+    let sueltas = lista;
+    if (lista.includes('pina')) {
+      const pina = ponerFruta('pina', new Vector3(0.48, 0.48, -0.44), 0.4, -0.06, 1.08);
+      pina.rotation.z = -0.16;
+      ocupados.push({ x: 0.48, y: 0.32, z: -0.44, r: 0.38 });
+      piezas.push(pina);
+      sueltas = sueltas.filter((t) => t !== 'pina');
+    }
+    const grandes = sueltas.filter((t) => t !== 'banano').sort((a, b) => BULTO[b] - BULTO[a]);
+    const radios = grandes.map((t) => BULTO[t] * (esFresa(t) ? 1.15 : 1));
+    const sitios = apilar(radios, { cx: 0.05, cz: 0.18, ancho: R * 0.98, fondo: R * FONDO * 0.84, suelo: -0.08 }, ocupados, rand);
+    sitios.forEach((p, i) => {
+      const tipo = grandes[i]!;
+      const posicion = new Vector3(p.x, p.y, p.z);
+      if (esFresa(tipo)) {
+        piezas.push(ponerFresa(tipo, posicion, rand));
+        return;
+      }
+      const acostada = tipo === 'uvas' || tipo === 'uvas-verdes' ? 0.75 : (rand() - 0.5) * 0.5;
+      piezas.push(ponerFruta(tipo, posicion, rand() * Math.PI * 2, acostada, 0.96 + rand() * 0.08));
+    });
+    // Las manos de banano se apoyan encima de lo que ya hay.
+    sueltas.filter((t) => t === 'banano').forEach((_, i) => {
+      const x = 0.4 - i * 0.75;
+      const z = 0.3 - i * 0.16;
+      const apoyo = Math.max(0.1, ...sitios.filter((p) => Math.hypot(p.x - x, p.z - z) < 0.45).map((p) => p.y));
+      piezas.push(ponerFruta('banano', new Vector3(x, apoyo + 0.2, z), -0.3 + i * 0.85, 0.22, 1.05));
+    });
+
+    const lazo = cinta(spec.cinta, -0.22, 0.2, 0.42);
+    lazo.children[0]!.visible = false; // solo el moño, sin la banda redonda
+    lazo.position.z = R * FONDO - 0.24;
+    grupo.add(...piezas, lazo);
+    return [...flor, ...piezas];
+  },
+  'caja-frutal': (grupo, spec, flores, rand) => {
+    const ANCHO = 1.35;
+    const FONDO = 0.92;
+    const material = liso(spec.papel, 0.55);
+    const tabla = (w: number, h: number, d: number, x: number, y: number, z: number, m: Material = material) => {
+      const t = new Mesh(new BoxGeometry(w, h, d), m);
+      t.position.set(x, y, z);
+      grupo.add(t);
+    };
+    tabla(ANCHO * 2, 0.06, FONDO * 2, 0, -0.42, 0);
+    for (const lado of [-1, 1]) {
+      tabla(0.07, 0.46, FONDO * 2, lado * ANCHO, -0.2, 0);
+      tabla(ANCHO * 2 + 0.07, 0.46, 0.07, 0, -0.2, lado * FONDO);
+      tabla(ANCHO * 2 + 0.09, 0.03, 0.09, 0, 0.04, lado * FONDO, MATERIAL.oro);
+      tabla(0.09, 0.03, FONDO * 2, lado * ANCHO, 0.04, 0, MATERIAL.oro);
+    }
+    const tapa = new Group();
+    const plano = new Mesh(new BoxGeometry(ANCHO * 2 + 0.16, FONDO * 1.7, 0.08), material);
+    plano.position.y = FONDO * 0.85;
+    tapa.add(plano);
+    tapa.position.set(0, -0.4, -FONDO - 0.14);
+    tapa.rotation.x = -0.34;
+    grupo.add(tapa, paja(rand, ANCHO * 0.96, FONDO * 0.94, -0.36));
+
+    const flor = ramillete(grupo, spec, flores, rand, new Vector3(-0.86, -0.08, -0.22), 0.52);
+    // Las grandes primero; las del mismo tamaño, mezcladas.
+    const lista = listarFrutas(spec)
+      .map((tipo) => ({ tipo, azar: rand() }))
+      .sort((a, b) => BULTO[b.tipo] - BULTO[a.tipo] || a.azar - b.azar)
+      .map((f) => f.tipo);
+    const radios = lista.map((t) => BULTO[t] * 1.18);
+    const sitios = apilar(radios, { cx: 0.38, cz: 0.04, ancho: ANCHO * 0.75, fondo: FONDO * 0.96, suelo: -0.24 }, [], rand);
+    const piezas = sitios.map((p, i) => {
+      const tipo = lista[i]!;
+      const posicion = new Vector3(p.x, p.y, p.z);
+      if (esFresa(tipo)) return ponerFresa(tipo, posicion, rand);
+      return ponerFruta(tipo, posicion, rand() * Math.PI * 2, (rand() - 0.5) * 0.4, 1.14 + rand() * 0.08);
+    });
+    const lazo = cinta(spec.cinta, -0.2, 0.2, 0.4);
+    lazo.children[0]!.visible = false;
+    lazo.position.z = FONDO - 0.18;
+    grupo.add(...piezas, lazo);
+    return [...flor, ...piezas];
   },
   centro: (grupo, spec, flores, rand) => {
     const { mallas, radio } = enRecipiente(grupo, spec, flores, rand, 0.12, 0.5);

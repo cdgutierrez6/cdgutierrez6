@@ -1,4 +1,5 @@
 import type { Arreglo3D, OcasionId } from '../domain/tipos';
+import { FRUTALES } from './frutales';
 
 export interface Producto {
   readonly id: string;
@@ -9,8 +10,12 @@ export interface Producto {
   readonly ocasiones: readonly OcasionId[];
   readonly color: ColorFiltro;
   readonly destacado?: boolean;
+  /** Solo en la línea de flores con frutas, que tiene sección propia. */
+  readonly coleccion?: Coleccion;
   readonly arreglo: Arreglo3D;
 }
+
+export type Coleccion = 'recuperacion' | 'especial';
 
 export type ColorFiltro = 'rojo' | 'rosado' | 'blanco' | 'amarillo' | 'lila' | 'mixto';
 
@@ -21,7 +26,7 @@ const ROSA_PAPEL = '#f2c6cf';
 const SALVIA = '#a9b9a0';
 
 /** Precios de ejemplo en pesos colombianos. Ajusta nombres, precios y composición. */
-export const CATALOGO: readonly Producto[] = [
+export const ARREGLOS: readonly Producto[] = [
   {
     id: 'amanecer-rosado', nombre: 'Amanecer Rosado', precio: 115000, color: 'rosado', destacado: true,
     descripcion: 'Doce rosas rosadas con eucalipto, envueltas en papel marfil.',
@@ -149,5 +154,7 @@ export const CATALOGO: readonly Producto[] = [
     arreglo: { formato: 'florero', flores: [{ tipo: 'hortensia', color: '#b9a2e8', cantidad: 4 }, { tipo: 'rosa', color: '#d8b8ee', cantidad: 7 }], follaje: ['eucalipto'], papel: MARFIL, cinta: '#7d62b3', semilla: 36 },
   },
 ];
+
+export const CATALOGO: readonly Producto[] = [...ARREGLOS, ...FRUTALES];
 
 export const productoPorId = (id: string): Producto | undefined => CATALOGO.find((p) => p.id === id);

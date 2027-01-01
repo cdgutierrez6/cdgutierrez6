@@ -72,7 +72,7 @@ main, .pie { position: relative; z-index: 1; }
 .marca { color: inherit; text-decoration: none; }
 .logo { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--serif); font-size: 1.35rem; font-style: italic; color: #fff; white-space: nowrap; }
 .logo svg { color: var(--rosa-claro); }
-.encabezado nav { display: flex; gap: 1.4rem; margin-left: auto; }
+.encabezado nav { display: flex; gap: 1.15rem; margin-left: auto; }
 .encabezado nav a { color: inherit; text-decoration: none; font-size: 0.9rem; font-weight: 600; opacity: 0.85; white-space: nowrap; }
 .encabezado nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
 .controles { display: flex; gap: 0.4rem; align-items: center; }
@@ -91,6 +91,7 @@ main, .pie { position: relative; z-index: 1; }
 .portada em { color: var(--rosa-claro); }
 .portada .bajada { font-size: 1.05rem; opacity: 0.92; max-width: 30rem; text-shadow: 0 2px 14px rgba(20,5,25,.8); }
 .acciones { display: flex; gap: 0.7rem; flex-wrap: wrap; margin: 1.4rem 0 0.6rem; }
+.atajos { display: flex; flex-wrap: wrap; column-gap: 1.4rem; }
 .chip { display: inline-flex; align-items: center; gap: 0.55rem; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 0.82rem; font-weight: 600; margin: 0; backdrop-filter: blur(8px); }
 .pulso { width: 8px; height: 8px; border-radius: 50%; background: #7cf2a6; animation: pulso 1.8s infinite; flex: none; }
 .telon { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 60% 45%, rgba(255,215,230,.65), rgba(90,40,95,.9) 60%, var(--noche)); animation: despejar 1.8s ease forwards; }
@@ -188,6 +189,30 @@ main, .pie { position: relative; z-index: 1; }
 .opciones button small { display: block; opacity: .6; font-weight: 500; font-size: .72rem; }
 .opciones button[aria-pressed='true'] { background: #fff; color: var(--tinta); }
 .colores-envoltura { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1rem; font-size: 0.85rem; }
+
+/* ───── Flores con frutas ───── */
+.seccion.clara.frutal { background: radial-gradient(ellipse at 8% 8%, #ffe2b8, transparent 48%), radial-gradient(ellipse at 95% 85%, #ffd3cd, transparent 45%), #fff4e8; }
+.frutal .pestanas { grid-template-columns: 1fr 1fr; max-width: 32rem; margin: 0 auto 1.6rem; background: rgba(43, 26, 45, 0.08); }
+.frutal .pestanas button { color: var(--tinta); }
+.frutal .pestanas button[aria-pressed='true'] { background: var(--noche); color: #fff; }
+.frutal .escaparate { background: radial-gradient(circle at 50% 38%, #fffaf2 0%, #fbe0bd 58%, #c9907c 100%); box-shadow: var(--sombra); }
+.frutal .resumen { color: #fff; }
+.seccion.frutal { padding-top: 2.75rem; }
+.frutal .titulo { margin-bottom: 1.2rem; }
+@media (min-width: 861px) { .frutal .escaparate { grid-template-rows: minmax(340px, 54vh) auto; } }
+.canastas { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.8rem; }
+.canastas li { background: #fff; border: 2px solid transparent; border-radius: 22px; box-shadow: var(--sombra); padding: 0.6rem 0.8rem; animation: subir 0.45s ease backwards; transition: border-color 0.2s, transform 0.2s; }
+.canastas li:nth-child(2) { animation-delay: 0.08s; }
+.canastas li:nth-child(3) { animation-delay: 0.16s; }
+.canastas li:hover { transform: translateX(-4px); }
+.canastas li.activa { border-color: var(--rosa); }
+.canastas .elegir { display: grid; grid-template-columns: 92px 1fr; gap: 0.9rem; align-items: center; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.canastas img { width: 92px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #fff 0%, #fbe8d2 100%); }
+.canastas strong { display: block; font-family: var(--serif); font-size: 1.2rem; font-weight: 500; line-height: 1.25; }
+.canastas small { display: block; color: var(--gris); font-size: 0.82rem; line-height: 1.45; margin: 0.2rem 0 0.35rem; }
+.canastas b { font-size: 1rem; }
+.canastas .enlace { display: block; margin-left: auto; color: var(--gris); font-size: 0.8rem; min-height: 36px; }
+.clinica { background: #fff7d9; border: 1px solid #ecd58a; border-radius: 14px; padding: 0.7rem 0.9rem; font-size: 0.82rem; line-height: 1.5; color: var(--tinta); margin: 0 0 1rem; }
 
 /* ───── Eventos ───── */
 .eventos { min-height: 100svh; padding: 5rem clamp(0.75rem, 4vw, 3rem) 3rem; color: #fff; }
@@ -296,7 +321,7 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 /* ───── Adaptación ───── */
-@media (max-width: 1020px) {
+@media (max-width: 1120px) {
   .encabezado nav { display: none; }
   .controles { margin-left: auto; }
 }
@@ -353,6 +378,6 @@ body:has(dialog[open]) { overflow: hidden; }
 .sin-movimiento *, .sin-movimiento *::before, .sin-movimiento *::after { transition-duration: 0.01ms !important; }
 .sin-movimiento :is(.deriva span, .cinta > div, .pulso, .bajar, .foto img, .cuidados span) { animation-play-state: paused; }
 .sin-movimiento .deriva span::before { animation-play-state: paused; }
-.sin-movimiento :is(.linea > span, .tarjeta, .titulo.aparece, .ficha, .modal, .cajon, .lineas li, .cuenta) { animation: none !important; }
+.sin-movimiento :is(.linea > span, .canastas li, .tarjeta, .titulo.aparece, .ficha, .modal, .cajon, .lineas li, .cuenta) { animation: none !important; }
 .sin-movimiento .telon { display: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .telon { display: none; } }

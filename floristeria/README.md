@@ -1,7 +1,7 @@
 # Bruma Flora · floristería virtual
 
-Tienda en línea de flores con escena 3D, armador de ramos, cotizador de bodas y 15 años y pedido
-por WhatsApp. React + TypeScript + Vite + Three.js. Todas las flores se generan por código.
+Tienda en línea de flores con escena 3D, armador de ramos, flores con frutas, cotizador de bodas y
+15 años y pedido por WhatsApp. React + TypeScript + Vite + Three.js. Flores y frutas se generan por código.
 
 ## Ejecutar
 
@@ -21,6 +21,7 @@ npm run preview    # sirve dist/ con las mismas cabeceras de seguridad de produc
 | Hora de corte, días sin entrega, zonas y costos, franjas, medios de pago | `src/config/negocio.ts` |
 | Quitar el aviso de demostración (`modoDemo: false`) | `src/config/negocio.ts` |
 | Productos y precios | `src/data/catalogo.ts` |
+| Cestas y cajas de flores con frutas (sección aparte) | `src/data/frutales.ts` |
 | Complementos y suscripciones | `src/data/extras.ts` |
 | Precios por tallo del armador | `src/data/armador.ts` |
 | Rangos de bodas y 15 años | `src/data/eventos.ts` |

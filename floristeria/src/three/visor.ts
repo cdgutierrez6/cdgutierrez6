@@ -22,6 +22,7 @@ export class Visor {
   private spec: Arreglo3D | null = null;
   private giro = 0.35;
   private inercia = 0;
+  private fase = 0;
   private arrastrando = false;
   private ultimoX = 0;
   private visible = true;
@@ -100,6 +101,8 @@ export class Visor {
         malla.scale.setScalar(0.001);
       }
     }
+    // Una caja abierta se muestra de frente: si diera la vuelta, la tapa escondería el contenido.
+    if (spec.formato === 'caja-frutal' && spec !== this.spec) this.giro = this.fase = 0;
     this.contenido = grupo;
     this.spec = spec;
     this.pivote.add(grupo);
@@ -158,11 +161,13 @@ export class Visor {
     const dt = Math.min(0.05, (ahora - (this.anterior || ahora)) / 1000);
     this.anterior = ahora;
 
+    const vaiven = this.spec?.formato === 'caja-frutal';
     if (!this.arrastrando) {
-      this.giro += this.inercia + (this.pausado ? 0 : dt * 0.28);
+      this.giro += this.inercia + (this.pausado || vaiven ? 0 : dt * 0.28);
       this.inercia *= 0.92;
+      if (vaiven && !this.pausado) this.fase += dt * 0.7;
     }
-    this.pivote.rotation.y = this.giro;
+    this.pivote.rotation.y = this.giro + (vaiven ? Math.sin(this.fase) * 0.45 : 0);
 
     this.nuevas = this.nuevas.filter(({ malla, inicio }) => {
       const t = Math.min(1, Math.max(0, (ahora - inicio) / 520));

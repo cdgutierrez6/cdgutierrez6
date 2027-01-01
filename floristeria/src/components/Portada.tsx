@@ -41,9 +41,12 @@ export function Portada({ seccion }: { seccion: RefObject<HTMLElement | null> })
           <a className="boton primario" href="#tienda">Comprar flores</a>
           <a className="boton fantasma" href="#armador">Diseña tu ramo en 3D</a>
         </div>
-        <button type="button" className="enlace" onClick={() => escena.current?.lluvia()}>
-          ✿ Soltar una lluvia de pétalos
-        </button>
+        <div className="atajos">
+          <button type="button" className="enlace" onClick={() => escena.current?.lluvia()}>
+            ✿ Soltar una lluvia de pétalos
+          </button>
+          <a className="enlace" href="#frutas">🍓 Nuevo: flores con frutas</a>
+        </div>
         {NEGOCIO.modoDemo && <p className="demo">Versión de demostración · precios y datos de ejemplo</p>}
       </div>
       <p className="pista" aria-hidden="true">Toca la rosa para cambiar su color</p>
@@ -53,7 +56,7 @@ export function Portada({ seccion }: { seccion: RefObject<HTMLElement | null> })
 }
 
 export function Cinta() {
-  const frases = ['Bodas', 'Quince años', 'Cumpleaños', 'Aniversarios', 'Nacimientos', 'Grados', 'Condolencias', 'Eventos de empresa', 'Porque sí'];
+  const frases = ['Bodas', 'Quince años', 'Cumpleaños', 'Aniversarios', 'Nacimientos', 'Grados', 'Condolencias', 'Eventos de empresa', 'Flores con frutas', 'Pronta recuperación', 'Porque sí'];
   return (
     <div className="cinta" aria-hidden="true">
       <div>

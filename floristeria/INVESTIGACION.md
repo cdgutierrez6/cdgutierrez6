@@ -15,6 +15,19 @@ Puede estar desactualizado: conviene revisarlo en cada sitio.
 No encontré un ranking independiente de floristerías colombianas. La más amplia en los resultados
 nacionales fue DaleRosas; como modelo de producto, The Bouqs y 1-800-Flowers.
 
+## Flores con frutas y regalos para enfermos
+
+| Ejemplo | Qué se ve |
+| --- | --- |
+| [Floristería Pereira](https://floristeriapereira.co/producto/arreglo-floral-con-frutas-capella/) (Colombia) | Arreglo con fruta fresca, lirios, rosas y girasol en cesta, publicado a $274.900 |
+| [1-800-Flowers](https://1800flowers.com/get-well-gift-baskets) (EE. UU.) | Línea propia de cestas de pronta recuperación |
+| [Flower Chimp](https://www.flowerchimp.sg/pages/get-well) (Singapur) | Flores alegres y cestas para desear recuperación |
+
+- Lo que más se repite: cestas (se dejan en una mesa sin estorbar), girasoles, gerberas, rosas amarillas.
+- **Restricciones**: algunas unidades no reciben flores, fruta ni peluches. Por ejemplo, la
+  [cartilla de trasplante de médula de la Fundación Valle del Lili](https://valledellili.org/wp-content/uploads/2022/02/Cartilla-Medula-Osea.pdf)
+  los excluye. No encontré una norma única, por eso la tienda pide confirmar con la clínica.
+
 ## Qué toma Bruma Flora y qué agrega
 
 - Toma: ocasiones claras, mismo día con cuenta regresiva, complementos, suscripción, recordatorios.

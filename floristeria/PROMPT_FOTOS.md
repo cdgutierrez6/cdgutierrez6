@@ -34,6 +34,12 @@ bienvenida-bebe: canasta tejida con hortensia azul, margaritas y rosas rosa pál
 orgullo-dorado: ramo de 4 girasoles y 6 rosas blancas, papel negro, cinta dorada
 recepcion-imponente: arreglo grande de lirios, rosas coral y hortensia verde sobre pedestal blanco
 arrullo-lila: hortensias y rosas lila en florero de vidrio, lazo violeta
+cesta-pronta-mejoria: cesta de mimbre con asa, 1 piña, banano, mangos, manzanas rojas, naranjas y uvas verdes, con girasoles y margaritas, lazo amarillo
+cesta-vitalidad: cesta de mimbre con asa, manzanas verdes, peras, mandarinas, uvas moradas y kiwi partido, con rosas amarillas, lazo verde
+caja-buen-animo: caja de regalo marfil abierta con fresas, mandarinas, manzanas y kiwi partido, con margaritas y rosas durazno, lazo coral
+fresas-y-rosas: caja negra abierta con 16 fresas con chocolate y 8 fresas frescas, con un ramillete de rosas rojas, lazo rojo
+cesta-celebracion: cesta con asa, uvas moradas, fresas con chocolate, manzanas y peras, con peonías y rosas rosadas, lazo fucsia
+festin-tropical: cesta grande con asa, piña, bananos, mangos, kiwi y naranjas, con lirios y rosas coral, lazo verde azulado
 ```
 
 ## Importante

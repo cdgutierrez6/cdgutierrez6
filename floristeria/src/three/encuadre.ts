@@ -2,7 +2,7 @@ import { Box3, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, PlaneGeomet
 import type { Formato } from '../domain/tipos';
 import { texturaSuave } from './estudio';
 
-const ELEVACION: Partial<Record<Formato, number>> = { tiara: 0.62, corona: 0.03, boutonniere: 0.06, centro: 0.4, caja: 0.48, canasta: 0.34 };
+const ELEVACION: Partial<Record<Formato, number>> = { tiara: 0.62, corona: 0.03, boutonniere: 0.06, centro: 0.4, caja: 0.48, canasta: 0.34, 'cesta-frutal': 0.5, 'caja-frutal': 0.78 };
 
 export interface Encuadre {
   readonly centro: Vector3;

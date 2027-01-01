@@ -20,7 +20,29 @@ export type Formato =
   | 'novia'
   | 'boutonniere'
   | 'centro'
-  | 'pedestal';
+  | 'pedestal'
+  | 'cesta-frutal'
+  | 'caja-frutal';
+
+export type TipoFruta =
+  | 'manzana'
+  | 'manzana-verde'
+  | 'pera'
+  | 'banano'
+  | 'naranja'
+  | 'mandarina'
+  | 'uvas'
+  | 'uvas-verdes'
+  | 'fresa'
+  | 'fresa-chocolate'
+  | 'pina'
+  | 'mango'
+  | 'kiwi';
+
+export interface GrupoFruta {
+  readonly tipo: TipoFruta;
+  readonly cantidad: number;
+}
 
 export interface GrupoFlor {
   readonly tipo: TipoFlor;
@@ -36,6 +58,8 @@ export interface Arreglo3D {
   readonly papel: string;
   readonly cinta: string;
   readonly semilla: number;
+  /** Solo en las presentaciones frutales. */
+  readonly frutas?: readonly GrupoFruta[];
 }
 
 export type OcasionId =

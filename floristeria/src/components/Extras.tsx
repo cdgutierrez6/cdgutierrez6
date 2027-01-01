@@ -36,7 +36,7 @@ export function Suscripcion() {
 const CUIDADOS = [
   ['✂️', 'Corta en diagonal', 'Quita un par de centímetros del tallo cada dos días para que tomen agua.'],
   ['💧', 'Agua limpia', 'Cámbiala a diario y retira las hojas que queden sumergidas.'],
-  ['🌤️', 'Lejos del sol fuerte', 'Un lugar fresco, sin corrientes ni frutas maduras cerca.'],
+  ['🌤️', 'Lejos del sol fuerte', 'Un lugar fresco y sin corrientes. Si llegó con fruta, disfrútala pronto: al madurar acorta la vida de las flores.'],
 ] as const;
 
 const PREGUNTAS = [
@@ -44,6 +44,7 @@ const PREGUNTAS = [
   ['¿Hasta qué hora puedo pedir para hoy?', `Hasta las ${NEGOCIO.horaCorte}:00 (hora de Colombia), según la franja disponible.`],
   ['¿Cómo pago?', `Aceptamos ${NEGOCIO.pagos.join(', ').toLowerCase()}. Coordinas el pago por WhatsApp; esta página no pide datos de tarjetas.`],
   ['¿Las flores serán iguales a la imagen?', 'El estilo y los colores sí; las variedades pueden cambiar según la temporada. Si algo cambia, te avisamos antes.'],
+  ['¿Puedo enviar a una clínica u hospital?', 'Sí, si la habitación lo permite: en UCI, oncología y trasplantes muchas veces no dejan entrar flores ni fruta. Pregunta antes y escribe en la dirección el nombre del paciente, el piso y la habitación.'],
   ['¿Puedo enviar sin decir quién soy?', 'Sí, marca “envío anónimo” al hacer el pedido.'],
 ] as const;
 
@@ -102,6 +103,7 @@ export function Pie() {
         {NEGOCIO.modoDemo && <p className="demo">Versión de demostración · precios y datos de ejemplo</p>}
         <nav aria-label="Pie de página">
           <a href="#tienda">Tienda</a>
+          <a href="#frutas">Flores y frutas</a>
           <a href="#armador">Arma tu ramo</a>
           <a href="#eventos">Bodas y 15 años</a>
           <a href="#ayuda">Ayuda</a>

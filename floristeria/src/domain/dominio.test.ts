@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOGO, productoPorId } from '../data/catalogo';
+import { ARREGLOS, CATALOGO, productoPorId } from '../data/catalogo';
+import { COLECCIONES, FRUTALES } from '../data/frutales';
 import { MAX_TALLOS } from '../data/armador';
 import { OCASIONES } from '../data/ocasiones';
 import { ajustarFlor, precioReceta, RECETA_INICIAL, totalTallos } from './armador';
@@ -141,6 +142,24 @@ describe('integridad del catálogo', () => {
     for (const ocasion of OCASIONES) {
       expect(CATALOGO.some((p) => p.ocasiones.includes(ocasion.id)), ocasion.id).toBe(true);
       expect(productoPorId(ocasion.muestra), ocasion.muestra).toBeDefined();
+    }
+  });
+});
+
+describe('flores con frutas', () => {
+  it('va aparte de la tienda de flores y no cuenta en las ocasiones', () => {
+    expect(ARREGLOS.some((p) => p.coleccion || p.arreglo.frutas)).toBe(false);
+    expect(FRUTALES.every((p) => p.coleccion && p.ocasiones.length === 0)).toBe(true);
+  });
+
+  it('cada colección tiene productos con fruta, que se pueden pedir', () => {
+    for (const { id } of COLECCIONES) {
+      const lista = FRUTALES.filter((p) => p.coleccion === id);
+      expect(lista.length, id).toBeGreaterThan(0);
+      for (const p of lista) {
+        expect(p.arreglo.frutas?.length, p.id).toBeGreaterThan(0);
+        expect(subtotal(agregar([], { tipo: 'producto', ref: p.id, cantidad: 1 })), p.id).toBe(p.precio);
+      }
     }
   });
 });

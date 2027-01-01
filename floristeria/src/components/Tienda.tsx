@@ -1,5 +1,5 @@
 import { useMemo, useState, type PointerEvent } from 'react';
-import { CATALOGO, type ColorFiltro, type Producto } from '../data/catalogo';
+import { ARREGLOS, type ColorFiltro, type Producto } from '../data/catalogo';
 import { OCASIONES } from '../data/ocasiones';
 import { pesos } from '../domain/dinero';
 import { useTienda, type FiltroOcasion } from '../state/tienda';
@@ -67,7 +67,7 @@ export function Tienda() {
   const resultados = useMemo(() => {
     const normalizar = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
     const q = normalizar(busqueda.trim());
-    const lista = CATALOGO.filter(
+    const lista = ARREGLOS.filter(
       (p) =>
         (filtro === 'todas' || p.ocasiones.includes(filtro)) &&
         (!color || p.color === color) &&

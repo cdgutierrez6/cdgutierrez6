@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { NEGOCIO } from '../config/negocio';
+import { productoPorId } from '../data/catalogo';
 import { EXTRAS } from '../data/extras';
 import { detalleDe, subtotal } from '../domain/carrito';
 import { pesos } from '../domain/dinero';
@@ -41,6 +42,7 @@ export function Carrito() {
   const franja = franjas.find((f) => f.id === form.franja) ?? franjas[0];
   const zona = NEGOCIO.zonas.find((z) => z.id === form.zona) ?? NEGOCIO.zonas[0]!;
   const total = subtotal(lineas) + zona.costo;
+  const paraClinica = lineas.some((l) => l.tipo === 'producto' && productoPorId(l.ref)?.coleccion === 'recuperacion');
 
   const datos: DatosEntrega = {
     comprador: form.comprador, celular: form.celular, destinatario: form.destinatario, direccion: form.direccion,
@@ -172,6 +174,9 @@ export function Carrito() {
                   <input value={form.direccion} autoComplete="street-address" maxLength={160} onChange={(e) => campo('direccion', e.target.value)} {...marca('direccion')} />
                   {error('direccion')}
                 </label>
+                {paraClinica && (
+                  <p className="clinica ancho">¿Va para una clínica? Escribe nombre del paciente, piso y habitación, y confirma que permitan flores y fruta.</p>
+                )}
               </>
             )}
             <label className="ancho">Mensaje de la tarjeta

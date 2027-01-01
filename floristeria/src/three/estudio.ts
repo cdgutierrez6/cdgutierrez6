@@ -76,6 +76,8 @@ export const MATERIAL = {
     sheenColor: new Color('#ffe9f0'),
   }),
   hoja: new MeshStandardMaterial({ ...opciones, roughness: 0.55 }),
+  /** Piel de fruta: brillo húmedo. */
+  fruta: new MeshPhysicalMaterial({ ...opciones, roughness: 0.38, clearcoat: 0.35, clearcoatRoughness: 0.3 }),
   vidrio: new MeshPhysicalMaterial({
     color: '#dff1f2',
     roughness: 0.04,
