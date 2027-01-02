@@ -14,7 +14,7 @@ const MIEL = '#a8743a';
 
 export const FRUTALES: readonly Producto[] = [
   {
-    id: 'cesta-pronta-mejoria', nombre: 'Cesta Pronta Mejoría', precio: 229000, color: 'amarillo', coleccion: 'recuperacion', ocasiones: [],
+    id: 'cesta-pronta-mejoria', nombre: 'Cesta Pronta Mejoría', precio: 199000, color: 'amarillo', coleccion: 'recuperacion', ocasiones: [],
     descripcion: 'Piña, mango, banano y fruta de mano con girasoles y margaritas.',
     incluye: ['Piña, mango y banano', 'Manzanas, naranjas y uvas', 'Girasoles y margaritas', 'Cesta con asa y tarjeta'],
     arreglo: {
@@ -24,7 +24,7 @@ export const FRUTALES: readonly Producto[] = [
     },
   },
   {
-    id: 'cesta-vitalidad', nombre: 'Cesta Vitalidad', precio: 179000, color: 'mixto', coleccion: 'recuperacion', ocasiones: [],
+    id: 'cesta-vitalidad', nombre: 'Cesta Vitalidad', precio: 169000, color: 'mixto', coleccion: 'recuperacion', ocasiones: [],
     descripcion: 'Manzana verde, pera, mandarina, uvas y kiwi con rosas amarillas.',
     incluye: ['Manzanas verdes y peras', 'Mandarinas, uvas y kiwi', 'Rosas amarillas', 'Cesta con asa y tarjeta'],
     arreglo: {
@@ -54,7 +54,7 @@ export const FRUTALES: readonly Producto[] = [
     },
   },
   {
-    id: 'cesta-celebracion', nombre: 'Cesta Celebración', precio: 219000, color: 'rosado', coleccion: 'especial', ocasiones: [],
+    id: 'cesta-celebracion', nombre: 'Cesta Celebración', precio: 199000, color: 'rosado', coleccion: 'especial', ocasiones: [],
     descripcion: 'Uvas, fresas con chocolate y fruta de mano con peonías y rosas rosadas.',
     incluye: ['Fresas con chocolate y uvas', 'Manzanas y peras', 'Peonías y rosas', 'Cesta con asa y tarjeta'],
     arreglo: {
@@ -64,7 +64,7 @@ export const FRUTALES: readonly Producto[] = [
     },
   },
   {
-    id: 'festin-tropical', nombre: 'Festín Tropical', precio: 259000, color: 'mixto', coleccion: 'especial', ocasiones: [],
+    id: 'festin-tropical', nombre: 'Festín Tropical', precio: 239000, color: 'mixto', coleccion: 'especial', ocasiones: [],
     descripcion: 'La más grande: piña, mango, banano y kiwi con lirios y rosas coral.',
     incluye: ['Piña, mango y banano', 'Kiwi y naranjas', 'Lirios y rosas coral', 'Cesta con asa y tarjeta'],
     arreglo: {

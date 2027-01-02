@@ -35,7 +35,7 @@ export const ARREGLOS: readonly Producto[] = [
     arreglo: { formato: 'ramo', flores: [{ tipo: 'rosa', color: '#ef7f9f', cantidad: 12 }], follaje: ['eucalipto'], papel: MARFIL, cinta: '#c9486c', semilla: 11 },
   },
   {
-    id: 'pasion-roja', nombre: 'Pasión Roja', precio: 219000, color: 'rojo', destacado: true,
+    id: 'pasion-roja', nombre: 'Pasión Roja', precio: 179000, color: 'rojo', destacado: true,
     descripcion: 'Veinticuatro rosas rojas en papel negro. El clásico que no falla.',
     incluye: ['24 rosas', 'Paniculata', 'Papel y cinta', 'Tarjeta con tu mensaje'],
     ocasiones: ['amor'],

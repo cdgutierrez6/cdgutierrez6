@@ -100,7 +100,7 @@ describe('pedido', () => {
     const texto = mensajePedido('Bruma Flora', [linea], datos);
     expect(texto).toContain('1 × Pasión Roja');
     expect(texto).toContain('Te quiero & te abrazo');
-    expect(texto).toMatch(/TOTAL: \$\s?227\.000/);
+    expect(texto).toMatch(/TOTAL: \$\s?187\.000/);
   });
 
   it('codifica el texto para que no rompa el enlace', () => {
@@ -125,7 +125,7 @@ describe('eventos y recordatorios', () => {
 
   it('calcula el rango respetando límites', () => {
     const r = rangoCotizacion('boda', { 'ramo-novia': 5, centros: 10 });
-    expect(r).toEqual({ minimo: 220000 + 800000, maximo: 380000 + 1600000, items: 2 });
+    expect(r).toEqual({ minimo: 220000 + 700000, maximo: 380000 + 1400000, items: 2 });
   });
 
   it('crea el recordatorio anual dos días antes', () => {
