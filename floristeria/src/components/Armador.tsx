@@ -1,11 +1,26 @@
 import { useMemo, useState } from 'react';
 import { CINTAS, FLORES_ARMADOR, FOLLAJES, MAX_TALLOS, PAPELES, PRESENTACIONES } from '../data/armador';
 import { aArreglo, ajustarFlor, nombreColor, precioReceta, RECETA_INICIAL, totalTallos, type Receta } from '../domain/armador';
+import { florDe } from '../data/fotos';
 import { pesos } from '../domain/dinero';
 import { useTienda } from '../state/tienda';
 import { Deriva, Titulo, Visor3D } from './comunes';
 
 const alAzar = <T,>(lista: readonly T[]): T => lista[Math.floor(Math.random() * lista.length)]!;
+
+/** Lo que se ve si el celular no puede dibujar el ramo en 3D: las mismas flores, en foto. */
+function RamoPlano({ receta }: { receta: Receta }) {
+  const flores = receta.flores.flatMap((g) => {
+    const url = florDe(g.tipo, g.color);
+    return url ? Array.from({ length: g.cantidad }, () => url) : [];
+  });
+  return (
+    <div className="ramo-plano" aria-hidden="true">
+      {flores.length === 0 && <p>Agrega flores para ver tu ramo.</p>}
+      {flores.map((url, i) => <img key={i} src={url} alt="" />)}
+    </div>
+  );
+}
 
 function sorpresa(): Receta {
   const opciones = [...FLORES_ARMADOR].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2));
@@ -46,7 +61,7 @@ export function Armador() {
         </Titulo>
         <div className="armador">
           <div className="escaparate">
-            <Visor3D arreglo={arreglo} etiqueta="Vista previa de tu ramo" conFotos />
+            <Visor3D arreglo={arreglo} etiqueta="Vista previa de tu ramo" conFotos reserva={<RamoPlano receta={receta} />} />
             <div className="resumen cristal">
               <div>
                 <small>{tallos} de {MAX_TALLOS} tallos</small>

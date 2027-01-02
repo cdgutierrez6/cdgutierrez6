@@ -48,10 +48,16 @@ export interface Luces {
   readonly liberar: () => void;
 }
 
-export function iluminar(escena: Scene, renderer: WebGLRenderer): Luces {
+/** Reflejos del estudio. Viven solo en la memoria gráfica: si se pierde, hay que rehacerlos. */
+export function crearEntorno(renderer: WebGLRenderer) {
   const pmrem = new PMREMGenerator(renderer);
   const entorno = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
+  return entorno;
+}
+
+export function iluminar(escena: Scene, renderer: WebGLRenderer): Luces {
+  const entorno = crearEntorno(renderer);
   escena.environment = entorno;
   escena.environmentIntensity = 0.42;
 

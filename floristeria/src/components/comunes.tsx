@@ -48,11 +48,33 @@ export function Deriva({ cantidad = 9 }: { cantidad?: number }) {
   );
 }
 
-/** Carga el visor 3D solo cuando hace falta; mientras tanto (o sin WebGL) muestra la imagen. */
-export function Visor3D({ arreglo, respaldo, etiqueta, conFotos }: { arreglo: Arreglo3D; respaldo?: string; etiqueta: string; conFotos?: boolean }) {
+/** Cuántas veces se rehace la vista 3D antes de quedarse con la imagen de respaldo. */
+const MAX_INTENTOS = 3;
+const ESPERA_DIBUJO_MS = 3500;
+
+interface Visor3DProps {
+  arreglo: Arreglo3D;
+  /** Imagen que se ve mientras no haya dibujo en 3D. */
+  respaldo?: string;
+  /** Igual que `respaldo`, para cuando no basta una sola imagen. */
+  reserva?: ReactNode;
+  etiqueta: string;
+  conFotos?: boolean;
+}
+
+/**
+ * Carga el visor 3D solo cuando hace falta. Regla: el recuadro nunca queda vacío. Hasta que el 3D
+ * confirma que dibujó se ve el respaldo, y si no dibuja o el equipo lo apaga, se vuelve a crear.
+ */
+export function Visor3D({ arreglo, respaldo, reserva, etiqueta, conFotos }: Visor3DProps) {
   const lienzo = useRef<HTMLCanvasElement>(null);
-  const visor = useRef<Visor | null>(null);
-  const [estado, setEstado] = useState<'cargando' | 'listo' | 'sin-3d'>('cargando');
+  // En estado y no en una referencia: cada visor nuevo tiene que volver a recibir el arreglo.
+  const [visor, setVisor] = useState<Visor | null>(null);
+  const [sin3d, setSin3d] = useState(false);
+  const [dibujado, setDibujado] = useState(false);
+  const [intento, setIntento] = useState(0);
+  /** Reintentos seguidos sin lograr dibujar; un dibujo exitoso los devuelve a cero. */
+  const gastados = useRef(0);
   const [cerca, setCerca] = useState(false);
   const { pausado } = useTienda();
 
@@ -60,7 +82,7 @@ export function Visor3D({ arreglo, respaldo, etiqueta, conFotos }: { arreglo: Ar
     const canvas = lienzo.current;
     if (!canvas) return;
     const observador = new IntersectionObserver(
-      ([e]) => e?.isIntersecting && setCerca(true),
+      (entradas) => entradas.some((e) => e.isIntersecting) && setCerca(true),
       { rootMargin: '400px' },
     );
     observador.observe(canvas);
@@ -70,35 +92,68 @@ export function Visor3D({ arreglo, respaldo, etiqueta, conFotos }: { arreglo: Ar
   useEffect(() => {
     if (!cerca) return;
     let vigente = true;
+    let creado: Visor | null = null;
+    setVisor(null);
+    setSin3d(false);
+    setDibujado(false);
     void import('../three/visor')
       .then(({ Visor }) => {
         if (!vigente || !lienzo.current) return;
-        visor.current = Visor.crear(lienzo.current, conFotos);
-        setEstado(visor.current ? 'listo' : 'sin-3d');
+        creado = Visor.crear(lienzo.current, {
+          conFotos,
+          alDibujar: () => {
+            if (!vigente) return;
+            gastados.current = 0;
+            setDibujado(true);
+          },
+          alPerder: () => vigente && setDibujado(false),
+        });
+        setVisor(creado);
+        setSin3d(!creado);
       })
-      .catch(() => vigente && setEstado('sin-3d'));
+      .catch(() => vigente && setSin3d(true));
     return () => {
       vigente = false;
-      visor.current?.destruir();
-      visor.current = null;
+      creado?.destruir();
     };
-  }, [cerca, conFotos]);
+  }, [cerca, conFotos, intento]);
+
+  // Vigilante: si el recuadro está a la vista y sigue sin dibujo, se empieza de nuevo.
+  useEffect(() => {
+    if (!cerca || dibujado) return;
+    const reloj = window.setInterval(() => {
+      const caja = lienzo.current?.getBoundingClientRect();
+      const aLaVista = !document.hidden && caja && caja.bottom > 0 && caja.top < window.innerHeight;
+      if (!aLaVista || gastados.current >= MAX_INTENTOS) return;
+      gastados.current += 1;
+      setIntento((n) => n + 1);
+    }, ESPERA_DIBUJO_MS);
+    return () => window.clearInterval(reloj);
+  }, [cerca, dibujado]);
+
+  // Al volver a la pestaña, un recuadro sin dibujo vuelve a tener todos sus reintentos.
+  useEffect(() => {
+    const alVolver = () => {
+      if (!document.hidden) gastados.current = 0;
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => document.removeEventListener('visibilitychange', alVolver);
+  }, []);
 
   useEffect(() => {
-    if (estado !== 'listo') return;
-    visor.current?.setPausado(pausado);
-  }, [pausado, estado]);
+    visor?.setPausado(pausado);
+  }, [visor, pausado]);
 
   useEffect(() => {
-    if (estado === 'listo') visor.current?.mostrar(arreglo);
-  }, [arreglo, estado]);
+    visor?.mostrar(arreglo);
+  }, [visor, arreglo]);
 
   return (
     <div className="visor">
-      {estado !== 'listo' && respaldo && <img src={respaldo} alt="" />}
-      {estado === 'sin-3d' && !respaldo && <p className="sin-3d">Tu navegador no puede mostrar la vista 3D. Puedes armar y pedir tu ramo igualmente.</p>}
-      <canvas ref={lienzo} tabIndex={0} role="img" aria-label={`${etiqueta}. Arrastra o usa las flechas para girar.`} />
-      {estado === 'listo' && <span className="pista-girar">↔ Arrastra para girar</span>}
+      {!dibujado && (reserva ?? (respaldo && <img src={respaldo} alt="" />))}
+      {sin3d && !respaldo && !reserva && <p className="sin-3d">Tu navegador no puede mostrar la vista 3D. Puedes armar y pedir tu ramo igualmente.</p>}
+      <canvas key={intento} ref={lienzo} style={{ opacity: dibujado ? 1 : 0 }} tabIndex={0} role="img" aria-label={`${etiqueta}. Arrastra o usa las flechas para girar.`} />
+      {dibujado && <span className="pista-girar">↔ Arrastra para girar</span>}
     </div>
   );
 }

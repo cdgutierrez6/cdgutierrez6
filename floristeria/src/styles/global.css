@@ -172,6 +172,9 @@ main, .pie { position: relative; z-index: 1; }
 .visor canvas { position: absolute; inset: 0; width: 100%; height: calc(100% - var(--franja-pista)); cursor: grab; }
 .visor canvas:active { cursor: grabbing; }
 .visor img { position: absolute; inset: 0; width: 100%; height: calc(100% - var(--franja-pista)); object-fit: contain; }
+/* Respaldo del armador: flores sueltas, sin 3D. */
+.ramo-plano { position: absolute; inset: 0 0 var(--franja-pista); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; padding: 1.5rem; overflow: hidden; }
+.visor .ramo-plano img { position: static; width: clamp(48px, 20%, 104px); height: auto; margin: -6px; }
 /* El letrero tiene su franja debajo de la figura: encima la tapaba y no se leía. */
 .visor, .giro { --franja-pista: 1.6rem; }
 .pista-girar { position: absolute; left: 50%; bottom: 0.3rem; transform: translateX(-50%); font-size: 0.72rem; opacity: 0.65; white-space: nowrap; pointer-events: none; }

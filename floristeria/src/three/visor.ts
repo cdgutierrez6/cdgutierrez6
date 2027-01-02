@@ -6,6 +6,15 @@ import { encuadrar, sombraDeContacto } from './encuadre';
 import { crearRenderer, equipoModesto, iluminar, type Luces } from './estudio';
 import { vestirConFotos } from './vestirFoto';
 
+export interface OpcionesVisor {
+  /** Flores, follaje y envoltura fotografiados en vez de dibujados. */
+  readonly conFotos?: boolean;
+  /** Ya hay una imagen en pantalla. */
+  readonly alDibujar: () => void;
+  /** El equipo le quitó la memoria gráfica: este visor queda inservible y hay que hacer otro. */
+  readonly alPerder: () => void;
+}
+
 const rebote = (t: number): number => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
 
 export class Visor {
@@ -30,17 +39,18 @@ export class Visor {
   private pausado = false;
   private cuadro = 0;
   private anterior = 0;
+  private dibujado = false;
+  private perdido = false;
 
-  /** Con `conFotos`, flores, follaje y envoltura se ven fotografiados en vez de dibujados. */
-  static crear(canvas: HTMLCanvasElement, conFotos = false): Visor | null {
+  static crear(canvas: HTMLCanvasElement, opciones: OpcionesVisor): Visor | null {
     const renderer = crearRenderer(canvas, equipoModesto());
-    return renderer ? new Visor(canvas, renderer, conFotos) : null;
+    return renderer ? new Visor(canvas, renderer, opciones) : null;
   }
 
   private constructor(
     private readonly canvas: HTMLCanvasElement,
     renderer: WebGLRenderer,
-    private readonly conFotos: boolean,
+    private readonly opciones: OpcionesVisor,
   ) {
     this.renderer = renderer;
     this.luces = iluminar(this.escena, renderer);
@@ -72,10 +82,16 @@ export class Visor {
       this.pedirCuadro();
     }, senal);
 
+    canvas.addEventListener('webglcontextlost', () => {
+      this.perdido = true;
+      this.opciones.alPerder();
+    }, senal);
+
     const tamano = new ResizeObserver(() => this.ajustar());
     tamano.observe(canvas);
-    const vista = new IntersectionObserver(([entrada]) => {
-      this.visible = entrada?.isIntersecting ?? false;
+    const vista = new IntersectionObserver((entradas) => {
+      // Si el navegador va atrasado entrega varias juntas: manda la última, no la primera.
+      this.visible = entradas[entradas.length - 1]?.isIntersecting ?? false;
       this.pedirCuadro();
     });
     vista.observe(canvas);
@@ -113,7 +129,7 @@ export class Visor {
     this.spec = spec;
     this.pivote.add(grupo);
     this.ajustar();
-    if (this.conFotos) vestirConFotos(grupo, () => this.pedirCuadro());
+    if (this.opciones.conFotos) vestirConFotos(grupo, () => this.pedirCuadro());
   }
 
   setPausado(pausado: boolean): void {
@@ -135,6 +151,8 @@ export class Visor {
     if (this.sombra) liberar(this.sombra);
     this.luces.liberar();
     this.renderer.dispose();
+    // Los celulares permiten pocos contextos gráficos: el de un lienzo retirado se devuelve ya.
+    if (!this.canvas.isConnected) this.renderer.forceContextLoss();
   }
 
   private ajustar(): void {
@@ -164,7 +182,7 @@ export class Visor {
 
   private readonly animar = (ahora: number): void => {
     this.cuadro = 0;
-    if (!this.visible || !this.contenido) return;
+    if (this.perdido || !this.visible || !this.contenido) return;
     const dt = Math.min(0.05, (ahora - (this.anterior || ahora)) / 1000);
     this.anterior = ahora;
 
@@ -183,6 +201,10 @@ export class Visor {
     });
 
     this.renderer.render(this.escena, this.camara);
+    if (!this.dibujado && !this.renderer.getContext().isContextLost()) {
+      this.dibujado = true;
+      this.opciones.alDibujar();
+    }
     const sigue = !this.pausado || this.arrastrando || Math.abs(this.inercia) > 0.001 || this.nuevas.length > 0;
     if (sigue) this.pedirCuadro();
   };

@@ -38,7 +38,7 @@ import { escenaDe, fotoDe } from '../data/fotos';
 import { OCASIONES } from '../data/ocasiones';
 import type { OcasionId, TipoFlor } from '../domain/tipos';
 import { aligerar, crearArreglo, liberar } from './arreglos';
-import { crearRenderer, equipoModesto, iluminar, MATERIAL, texturaSuave, type Luces } from './estudio';
+import { crearEntorno, crearRenderer, equipoModesto, iluminar, MATERIAL, texturaSuave, type Luces } from './estudio';
 import { arcoFoto, laminaFoto, rosaFoto, type ArcoFoto, type RosaFoto } from './laminas';
 import { azar, cabeza, coloresPetalo, follaje, petalo, petalosRosa, type PetaloRosa } from './flores';
 
@@ -540,6 +540,11 @@ export class EscenaPrincipal {
       if (!this.pausado) this.pedirCuadro();
     };
     window.addEventListener('pointermove', mover, { ...senal, passive: true });
+    // Si el celular quita y devuelve la memoria gráfica, se rehacen los reflejos y se redibuja.
+    this.canvas.addEventListener('webglcontextrestored', () => {
+      this.escena.environment = crearEntorno(this.renderer);
+      this.pedirCuadro();
+    }, senal);
     window.addEventListener('pointerdown', mover, { ...senal, passive: true });
     window.addEventListener('pointerdown', (e) => this.presion.set(e.clientX, e.clientY), { ...senal, passive: true });
     window.addEventListener('pointerup', (e) => {
