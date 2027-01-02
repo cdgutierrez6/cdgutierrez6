@@ -27,7 +27,7 @@ export const NEGOCIO = {
   /** Días sin entrega: 0 = domingo … 6 = sábado. */
   diasSinEntrega: [] as readonly number[],
   /** Muestra el aviso de que precios y datos son de ejemplo. Ponlo en false al publicar. */
-  modoDemo: true,
+  modoDemo: false,
   zonas: [
     { id: 'centro', nombre: 'Manizales · Centro y Cable', costo: 8000 },
     { id: 'barrios', nombre: 'Manizales · otros barrios', costo: 12000 },
