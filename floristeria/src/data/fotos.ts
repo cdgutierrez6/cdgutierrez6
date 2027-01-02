@@ -30,3 +30,11 @@ export const giroDe = (id: string): Tira | undefined => tiras.get(id);
 const deEscena = import.meta.glob<string>('../assets/escena/*.webp', { eager: true, query: '?url', import: 'default' });
 
 export const escenaDe = (nombre: string): string | undefined => deEscena[`../assets/escena/${nombre}.webp`];
+
+/** Piezas sueltas del armador: una foto por flor y color, y una por tipo de follaje. */
+const dePiezas = import.meta.glob<string>('../assets/piezas/*.webp', { eager: true, query: '?url', import: 'default' });
+const pieza = (nombre: string): string | undefined => dePiezas[`../assets/piezas/${nombre}.webp`];
+
+export const florDe = (tipo: string, color: string): string | undefined => pieza(`${tipo}-${color.slice(1)}`);
+export const follajeDe = (tipo: string): string | undefined => pieza(`follaje-${tipo}`);
+export const texturaEnvolturaDe = (material: 'papel' | 'mimbre'): string | undefined => pieza(`textura-${material}`);

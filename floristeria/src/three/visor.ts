@@ -4,6 +4,7 @@ import type { Arreglo3D } from '../domain/tipos';
 import { crearArreglo, liberar } from './arreglos';
 import { encuadrar, sombraDeContacto } from './encuadre';
 import { crearRenderer, equipoModesto, iluminar, type Luces } from './estudio';
+import { vestirConFotos } from './vestirFoto';
 
 const rebote = (t: number): number => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
 
@@ -30,12 +31,17 @@ export class Visor {
   private cuadro = 0;
   private anterior = 0;
 
-  static crear(canvas: HTMLCanvasElement): Visor | null {
+  /** Con `conFotos`, flores, follaje y envoltura se ven fotografiados en vez de dibujados. */
+  static crear(canvas: HTMLCanvasElement, conFotos = false): Visor | null {
     const renderer = crearRenderer(canvas, equipoModesto());
-    return renderer ? new Visor(canvas, renderer) : null;
+    return renderer ? new Visor(canvas, renderer, conFotos) : null;
   }
 
-  private constructor(private readonly canvas: HTMLCanvasElement, renderer: WebGLRenderer) {
+  private constructor(
+    private readonly canvas: HTMLCanvasElement,
+    renderer: WebGLRenderer,
+    private readonly conFotos: boolean,
+  ) {
     this.renderer = renderer;
     this.luces = iluminar(this.escena, renderer);
     this.escena.add(this.pivote);
@@ -107,6 +113,7 @@ export class Visor {
     this.spec = spec;
     this.pivote.add(grupo);
     this.ajustar();
+    if (this.conFotos) vestirConFotos(grupo, () => this.pedirCuadro());
   }
 
   setPausado(pausado: boolean): void {

@@ -46,7 +46,7 @@ export function Armador() {
         </Titulo>
         <div className="armador">
           <div className="escaparate">
-            <Visor3D arreglo={arreglo} etiqueta="Vista previa de tu ramo" />
+            <Visor3D arreglo={arreglo} etiqueta="Vista previa de tu ramo" conFotos />
             <div className="resumen cristal">
               <div>
                 <small>{tallos} de {MAX_TALLOS} tallos</small>

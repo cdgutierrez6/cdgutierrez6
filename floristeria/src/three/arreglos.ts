@@ -62,6 +62,7 @@ function ponerCabeza(flor: Flor, posicion: Vector3, normal: Vector3, escala: num
     .multiply(new Quaternion().setFromAxisAngle(ARRIBA, giro));
   malla.scale.setScalar(escala);
   malla.userData.escala = escala;
+  malla.userData.flor = flor;
   return malla;
 }
 
@@ -87,6 +88,8 @@ function cupula(flores: Flor[], rand: () => number, baseY: number, bombeo: numbe
 }
 
 function tallos(mallas: Mesh[], cuello: Vector3): Mesh {
+  // Con el ramo vacío no hay tallos que unir (unir una lista vacía revienta la página).
+  if (mallas.length === 0) return new Mesh(new BufferGeometry(), MATERIAL.hoja);
   const partes = mallas.map((m) => {
     const fin = m.position.clone().addScaledVector(new Vector3(0, 1, 0).applyQuaternion(m.quaternion), -0.08);
     const medio = new Vector3(fin.x * 0.22, cuello.y + (fin.y - cuello.y) * 0.62, fin.z * 0.22);
@@ -117,6 +120,7 @@ function follajeAlrededor(grupo: Group, spec: Arreglo3D, radio: number, baseY: n
     const tipo = ramas[i % Math.max(1, ramas.length)];
     if (tipo) {
       const rama = new Mesh(follaje(tipo, i), MATERIAL.hoja);
+      rama.userData.follaje = tipo;
       rama.position.set(Math.cos(a) * radio * 0.42, baseY - 0.38, Math.sin(a) * radio * 0.42);
       rama.quaternion.setFromUnitVectors(ARRIBA, new Vector3(Math.cos(a), 0.55 + (i % 2) * 0.3, Math.sin(a)).normalize());
       rama.scale.setScalar(Math.min(1.15, 0.55 + radio * 0.42));
@@ -124,6 +128,7 @@ function follajeAlrededor(grupo: Group, spec: Arreglo3D, radio: number, baseY: n
     }
     if (conNube && i % 2 === 0) {
       const nube = new Mesh(follaje('paniculata', i), MATERIAL.flor);
+      nube.userData.follaje = 'paniculata';
       const dir = new Vector3(Math.cos(a + 0.4), 0.9, Math.sin(a + 0.4)).normalize();
       nube.position.set(Math.cos(a + 0.4) * radio * 0.62, baseY - 0.22, Math.sin(a + 0.4) * radio * 0.62);
       nube.quaternion.setFromUnitVectors(ARRIBA, dir);
@@ -132,11 +137,18 @@ function follajeAlrededor(grupo: Group, spec: Arreglo3D, radio: number, baseY: n
   }
 }
 
+/** Anota de qué es una envoltura, para poder ponerle el grano de una foto. */
+function envuelta(malla: Mesh, material: 'papel' | 'mimbre', color: string): Mesh {
+  malla.userData.envoltura = { material, color };
+  return malla;
+}
+
 /** Papel del ramo: cono abierto con el borde ondulado y más bajo al frente. */
 function papel(color: string, yCuello: number, yBoca: number, boca: number, fase: number, escala: number): Mesh {
   const seg = 56;
   const alto = 14;
   const posiciones: number[] = [];
+  const uvs: number[] = [];
   const indices: number[] = [];
   for (let j = 0; j <= alto; j++) {
     const t = j / alto;
@@ -148,6 +160,7 @@ function papel(color: string, yCuello: number, yBoca: number, boca: number, fase
       const r = (0.17 + (boca - 0.17) * t ** 0.82) * pliegue * escala;
       const y = yCuello - 0.34 * (1 - t) * (1 - t) + (yBoca + borde - yCuello) * t;
       posiciones.push(Math.cos(a) * r, y, Math.sin(a) * r);
+      uvs.push((i / seg) * 3, t * 1.5);
     }
   }
   for (let j = 0; j < alto; j++) {
@@ -160,8 +173,9 @@ function papel(color: string, yCuello: number, yBoca: number, boca: number, fase
   const geo = new BufferGeometry();
   geo.setAttribute('position', new Float32BufferAttribute(posiciones, 3));
   geo.setIndex(indices);
+  geo.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
   geo.computeVertexNormals();
-  return new Mesh(geo, liso(color, 0.86));
+  return envuelta(new Mesh(geo, liso(color, 0.86)), 'papel', color);
 }
 
 /** Listón plano que sigue una curva, con un leve giro para que brille como satín. */
@@ -303,7 +317,7 @@ function enRecipiente(
   bombeo: number,
 ): Cupula {
   const c = cupula(flores, rand, baseY, bombeo);
-  grupo.add(...c.mallas);
+  if (c.mallas.length > 0) grupo.add(...c.mallas);
   follajeAlrededor(grupo, spec, c.radio, baseY, Math.min(14, 7 + Math.floor(flores.length / 3)));
   return c;
 }
@@ -345,13 +359,14 @@ const CONSTRUIR: Readonly<Record<Arreglo3D['formato'], Constructor>> = {
     const tapa = new Mesh(new CylinderGeometry(r * 1.03, r * 1.03, 0.14, 48), material);
     tapa.position.set(r * 0.95, -0.35, -r * 0.75);
     tapa.rotation.set(0.25, 0, 1.25);
+    for (const parte of [cuerpo, fondo, tapa]) envuelta(parte, 'papel', spec.papel);
     grupo.add(cuerpo, fondo, borde, tapa, cinta(spec.cinta, -0.35, r + 0.005, 0.4));
     return mallas;
   },
   canasta: (grupo, spec, flores, rand) => {
     const { mallas, radio } = enRecipiente(grupo, spec, flores, rand, 0.25, 0.4);
     const r = radio * 0.92 + 0.16;
-    grupo.add(torno([[0.01, -0.85], [r * 0.72, -0.84], [r * 0.9, -0.4], [r, 0.12]], tejido(spec.papel)));
+    grupo.add(envuelta(torno([[0.01, -0.85], [r * 0.72, -0.84], [r * 0.9, -0.4], [r, 0.12]], tejido(spec.papel)), 'mimbre', spec.papel));
     const material = liso(`#${matiz(spec.papel, -0.08).getHexString()}`, 0.9);
     const borde = new Mesh(new TorusGeometry(r, 0.07, 10, 60), material);
     borde.rotation.x = Math.PI / 2;
@@ -359,6 +374,8 @@ const CONSTRUIR: Readonly<Record<Arreglo3D['formato'], Constructor>> = {
     const asa = new Mesh(new TorusGeometry(r, 0.055, 10, 48, Math.PI), material);
     asa.position.set(0, 0.12, -r * 0.1);
     asa.scale.y = 1.55;
+    const tinte = `#${matiz(spec.papel, -0.08).getHexString()}`;
+    for (const parte of [borde, asa]) envuelta(parte, 'mimbre', tinte);
     grupo.add(borde, asa, cinta(spec.cinta, 0.02, r * 0.97, 0.5));
     return mallas;
   },
@@ -638,7 +655,7 @@ export function liberar(objeto: Object3D): void {
     if (!hijo.geometry.userData.compartida) hijo.geometry.dispose();
     const materiales: Material[] = Array.isArray(hijo.material) ? hijo.material : [hijo.material];
     for (const m of materiales) {
-      if (compartidos.has(m)) continue;
+      if (compartidos.has(m) || m.userData.compartida) continue;
       if (m instanceof MeshStandardMaterial) m.map?.dispose();
       m.dispose();
     }

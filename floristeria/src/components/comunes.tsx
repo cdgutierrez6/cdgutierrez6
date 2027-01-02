@@ -49,7 +49,7 @@ export function Deriva({ cantidad = 9 }: { cantidad?: number }) {
 }
 
 /** Carga el visor 3D solo cuando hace falta; mientras tanto (o sin WebGL) muestra la imagen. */
-export function Visor3D({ arreglo, respaldo, etiqueta }: { arreglo: Arreglo3D; respaldo?: string; etiqueta: string }) {
+export function Visor3D({ arreglo, respaldo, etiqueta, conFotos }: { arreglo: Arreglo3D; respaldo?: string; etiqueta: string; conFotos?: boolean }) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const visor = useRef<Visor | null>(null);
   const [estado, setEstado] = useState<'cargando' | 'listo' | 'sin-3d'>('cargando');
@@ -73,7 +73,7 @@ export function Visor3D({ arreglo, respaldo, etiqueta }: { arreglo: Arreglo3D; r
     void import('../three/visor')
       .then(({ Visor }) => {
         if (!vigente || !lienzo.current) return;
-        visor.current = Visor.crear(lienzo.current);
+        visor.current = Visor.crear(lienzo.current, conFotos);
         setEstado(visor.current ? 'listo' : 'sin-3d');
       })
       .catch(() => vigente && setEstado('sin-3d'));
@@ -82,7 +82,7 @@ export function Visor3D({ arreglo, respaldo, etiqueta }: { arreglo: Arreglo3D; r
       visor.current?.destruir();
       visor.current = null;
     };
-  }, [cerca]);
+  }, [cerca, conFotos]);
 
   useEffect(() => {
     if (estado !== 'listo') return;

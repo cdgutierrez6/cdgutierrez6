@@ -4,7 +4,7 @@ import { Group, LinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorS
 // Cada imagen se carga una sola vez: marcar y desmarcar opciones no acumula memoria gráfica.
 const texturas = new Map<string, Promise<Texture>>();
 
-const texturaDe = (url: string): Promise<Texture> => {
+export const texturaDe = (url: string): Promise<Texture> => {
   let textura = texturas.get(url);
   if (!textura) {
     textura = new TextureLoader().loadAsync(url).then((t) => {
